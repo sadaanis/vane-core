@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <linearGradient id="vtg-bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1A2330"/>
+      <stop offset="100%" stop-color="#0B0F14"/>
+    </linearGradient>
+    <linearGradient id="vtg-accent" x1="96" y1="96" x2="416" y2="416" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2DD4BF"/>
+      <stop offset="100%" stop-color="#14B8A6"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Studio Precision Frame -->
+  <rect x="16" y="16" width="480" height="480" rx="80" fill="url(#vtg-bg)" stroke="#263244" stroke-width="4"/>
+
+  <!-- Isometric Viewport Cube Wireframe -->
+  <polygon points="256,64 422,160 422,352 256,448 90,352 90,160" stroke="#263244" stroke-width="5" fill="#121821" fill-opacity="0.85"/>
+  <path d="M256 64V256M422 160L256 256M90 160L256 256M256 256V448" stroke="#263244" stroke-width="3"/>
+
+  <!-- Embedded VANTAGE Chevron Core -->
+  <polygon points="136,156 192,156 256,316 320,156 376,156 256,408" fill="url(#vtg-accent)"/>
+  <!-- XYZ Axis Triad Nodes -->
+  <circle cx="422" cy="160" r="10" fill="#EF4444"/>
+  <circle cx="256" cy="64" r="10" fill="#22C55E"/>
+  <circle cx="90" cy="160" r="10" fill="#38BDF8"/>
+  <circle cx="256" cy="256" r="9" fill="#F1F5F9"/>
+</svg>

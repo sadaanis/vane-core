@@ -1,0 +1,45 @@
+# Build artifacts & compiled caches
+/target/
+**/*.rs.bk
+**/*.cwasm
+**/*.wasm.map
+*.pdb
+
+# Local runtime caches, databases & telemetry
+*.redb
+*.redb-wal
+*.sqlite
+*.db
+.vane-cache/
+lightyear_debug*.jsonl
+*.tracy
+*.rdc
+
+# Private / Isolated Repository Boundaries (NEVER commit proprietary ops or local secrets into public core)
+Vane/Self Hosted servers/
+Vane/sdk/
+Vane/voidbreaker/
+
+# Secrets & Certificates
+*.pem
+*.key
+*.pfx
+*.p12
+.env
+.env.*
+!.env.example
+cloudflare-tunnel-creds.json
+
+# Web / Node / MoonBit
+node_modules/
+.next/
+_build/
+target/
+
+# OS & Editor clutter
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/*.log
+.idea/

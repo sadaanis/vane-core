@@ -1,0 +1,23 @@
+[package]
+name = "vane-client-linux"
+description = "100% native Linux Vane Client binary (Vulkan + Wayland/X11 + Landlock/seccompiler sandbox)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[[bin]]
+name = "vane-client-linux"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+vane-branding.workspace = true
+
+[lints]
+workspace = true

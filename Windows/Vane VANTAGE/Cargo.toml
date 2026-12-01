@@ -1,0 +1,23 @@
+[package]
+name = "vane-vantage-windows"
+description = "Native Windows Vane VANTAGE Studio IDE binary (GI baker, Vane MCP, PIX/RenderDoc hooks, Velopack)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[[bin]]
+name = "vane-vantage-windows"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+vane-branding.workspace = true
+
+[lints]
+workspace = true

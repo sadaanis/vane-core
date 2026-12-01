@@ -1,0 +1,63 @@
+[workspace]
+resolver = "3"
+members = [
+    "Vane/core/vane-branding",
+    "Linux/Client",
+    "Linux/Server",
+    "Linux/Vane VANTAGE",
+    "Windows/Client",
+    "Windows/Server",
+    "Windows/Vane VANTAGE",
+]
+exclude = [
+    "Vane/sdk",
+    "Vane/voidbreaker",
+    "Vane/Self Hosted servers",
+]
+
+[workspace.package]
+version = "0.1.0-alpha.1"
+edition = "2024"
+rust-version = "1.97.1"
+license = "AGPL-3.0-or-later"
+repository = "https://github.com/sadaanis/vane-core"
+homepage = "https://vane.sadaani.com"
+
+[workspace.dependencies]
+# Internal shared crates
+vane-branding = { path = "Vane/core/vane-branding" }
+
+# Phase 1 shared utilities (subsequent phases add their crates incrementally)
+anyhow = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "warn"
+elided_lifetimes_in_paths = "allow"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+# Bevy 0.20 idiomatic system signature overrides
+needless_pass_by_value = "allow"
+type_complexity = "allow"
+too_many_arguments = "allow"
+# Safety & robustness
+undocumented_unsafe_blocks = "warn"
+unwrap_used = "warn"
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
