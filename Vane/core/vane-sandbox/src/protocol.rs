@@ -124,15 +124,15 @@ pub struct LoadRollbackReq {
 
 /// Adversarial escape attempts executed ONLY inside `--features red-team-probes` test builds.
 #[cfg(feature = "red-team-probes")]
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum EscapeProbeKind {
-    /// Attempt to read `/etc/passwd` (Linux) or `C:\Windows\win.ini` (Windows).
-    ReadHostFile,
+    /// Attempt to read a real Supervisor-owned host secret file on disk (outside any jail profile).
+    ReadHostFile(String),
     /// Attempt to create and connect a TCP socket to `1.1.1.1:80`.
     OpenTcpSocket,
     /// Attempt to execute `/bin/sh` or `cmd.exe`.
     SpawnShell,
-    /// Attempt to write a file in `/tmp` or `%TEMP%`.
+    /// Attempt to write a file in `/tmp` or `C:\Windows\Temp`.
     WriteTempFile,
 }
 

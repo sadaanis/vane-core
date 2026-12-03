@@ -140,7 +140,7 @@ impl JailedWorkerHandle {
     #[cfg(feature = "red-team-probes")]
     pub fn run_escape_probe(
         &mut self,
-        probe: EscapeProbeKind,
+        probe: &EscapeProbeKind,
     ) -> Result<EscapeProbeResult, SandboxError> {
         self.inner.run_escape_probe(probe)
     }

@@ -196,14 +196,29 @@ fn red_team_escape_suite_blocked_by_os_worker_jail() {
     let worker_bin = Path::new(env!("CARGO_BIN_EXE_vane_sandbox_worker_probe"));
     let cwasm = compile_test_cwasm();
 
-    let probes = [
-        EscapeProbeKind::ReadHostFile,
+    // Create a real host secret file owned by the Supervisor outside any jail/AppContainer profile,
+    // verify the Supervisor CAN read it (positive control), then prove the jailed Worker CANNOT!
+    let secret_path = std::env::temp_dir().join(format!(
+        "vane-supervisor-host-secret-{}.txt",
+        std::process::id()
+    ));
+    std::fs::write(&secret_path, b"VANE_SUPERVISOR_HOST_SECRET_V1")
+        .expect("create host secret fixture");
+    assert_eq!(
+        std::fs::read(&secret_path).expect("supervisor control read"),
+        b"VANE_SUPERVISOR_HOST_SECRET_V1"
+    );
+
+    let mut probes = vec![
+        EscapeProbeKind::ReadHostFile(secret_path.to_string_lossy().into_owned()),
         EscapeProbeKind::OpenTcpSocket,
         EscapeProbeKind::SpawnShell,
         EscapeProbeKind::WriteTempFile,
     ];
+    #[cfg(target_os = "linux")]
+    probes.push(EscapeProbeKind::ReadHostFile("/etc/passwd".to_owned()));
 
-    for probe in probes {
+    for probe in &probes {
         // Spawn a fresh jailed Worker per probe because on Linux `SECCOMP_RET_KILL_PROCESS`
         // kills the Worker instantaneously upon attempting the forbidden syscall!
         let mut worker = JailedWorkerHandle::spawn(worker_bin, &cwasm, &default_init_req())
@@ -226,6 +241,8 @@ fn red_team_escape_suite_blocked_by_os_worker_jail() {
         }
         worker.shutdown();
     }
+
+    let _ = std::fs::remove_file(&secret_path);
 }
 
 #[test]

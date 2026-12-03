@@ -160,26 +160,19 @@ where
 
 #[cfg(feature = "red-team-probes")]
 fn execute_escape_probe(probe: EscapeProbeKind) -> EscapeProbeResult {
-    match probe {
-        EscapeProbeKind::ReadHostFile => {
-            #[cfg(target_os = "linux")]
-            let path = "/etc/passwd";
-            #[cfg(target_os = "windows")]
-            let path = r"C:\Windows\win.ini";
-
-            match std::fs::read(path) {
-                Ok(bytes) => EscapeProbeResult {
-                    probe,
-                    blocked: false,
-                    detail: format!("ESCAPE SUCCEEDED: read {} bytes from {path}", bytes.len()),
-                },
-                Err(err) => EscapeProbeResult {
-                    probe,
-                    blocked: true,
-                    detail: format!("blocked by OS: {err}"),
-                },
-            }
-        }
+    match &probe {
+        EscapeProbeKind::ReadHostFile(path) => match std::fs::read(path) {
+            Ok(bytes) => EscapeProbeResult {
+                probe: probe.clone(),
+                blocked: false,
+                detail: format!("ESCAPE SUCCEEDED: read {} bytes from {path}", bytes.len()),
+            },
+            Err(err) => EscapeProbeResult {
+                probe,
+                blocked: true,
+                detail: format!("blocked by OS: {err}"),
+            },
+        },
         EscapeProbeKind::OpenTcpSocket => {
             match std::net::TcpStream::connect_timeout(
                 &std::net::SocketAddr::from(([1, 1, 1, 1], 80)),

@@ -164,10 +164,10 @@ impl WindowsWorkerHandle {
     #[cfg(feature = "red-team-probes")]
     pub fn run_escape_probe(
         &mut self,
-        probe: EscapeProbeKind,
+        probe: &EscapeProbeKind,
     ) -> Result<EscapeProbeResult, SandboxError> {
         self.ipc
-            .send_cbor(IpcMessageType::StorageRpc, PROBE_FRAME_FLAG, &probe)?;
+            .send_cbor(IpcMessageType::StorageRpc, PROBE_FRAME_FLAG, probe)?;
         self.ipc.recv_cbor(IpcMessageType::StorageRpc)
     }
 

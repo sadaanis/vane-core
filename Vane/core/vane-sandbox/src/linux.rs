@@ -99,9 +99,12 @@ impl LinuxWorkerHandle {
         let ready: WorkerReadyResp = match ipc.recv_cbor(IpcMessageType::WorkerReady) {
             Ok(r) => r,
             Err(err) => {
-                let status = child.try_wait().ok().flatten();
-                let _ = child.kill();
-                let _ = child.wait();
+                drop(ipc);
+                std::thread::sleep(std::time::Duration::from_millis(20));
+                let status = child.try_wait().ok().flatten().or_else(|| {
+                    let _ = child.kill();
+                    child.wait().ok()
+                });
                 return Err(SandboxError::WorkerTerminated(format!(
                     "worker failed before ready (status={status:?}): {err}"
                 )));
@@ -161,10 +164,10 @@ impl LinuxWorkerHandle {
     #[cfg(feature = "red-team-probes")]
     pub fn run_escape_probe(
         &mut self,
-        probe: EscapeProbeKind,
+        probe: &EscapeProbeKind,
     ) -> Result<EscapeProbeResult, SandboxError> {
         self.ipc
-            .send_cbor(IpcMessageType::StorageRpc, PROBE_FRAME_FLAG, &probe)?;
+            .send_cbor(IpcMessageType::StorageRpc, PROBE_FRAME_FLAG, probe)?;
         self.ipc.recv_cbor(IpcMessageType::StorageRpc)
     }
 
