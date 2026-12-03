@@ -271,6 +271,9 @@ fn build_worker_seccomp_bpf() -> Result<BpfProgram, SandboxError> {
 
     // Minimal pure-compute post-init allowlist (openat, socket, connect, execve, clone, fork,
     // ptrace, prctl are strictly excluded and trigger instant SECCOMP_RET_KILL_PROCESS).
+    // Includes `SYS_restart_syscall` (kernel auto-restart of `clock_nanosleep` in the 1 ms epoch
+    // ticker thread), `SYS_rt_sigprocmask` (Wasmtime trap unwinding), and `SYS_getrandom` (pure
+    // CSPRNG bytes for Rust stdlib hashers with zero FS/net/proc escape surface).
     let allowed: &[i64] = &[
         libc::SYS_read,
         libc::SYS_write,
@@ -283,8 +286,11 @@ fn build_worker_seccomp_bpf() -> Result<BpfProgram, SandboxError> {
         libc::SYS_clock_gettime,
         libc::SYS_clock_nanosleep,
         libc::SYS_nanosleep,
+        libc::SYS_restart_syscall,
+        libc::SYS_rt_sigprocmask,
         libc::SYS_rt_sigreturn,
         libc::SYS_sigaltstack,
+        libc::SYS_getrandom,
         libc::SYS_exit,
         libc::SYS_exit_group,
         libc::SYS_sched_yield,
