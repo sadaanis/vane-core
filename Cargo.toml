@@ -53,7 +53,7 @@ aeronet_io = "0.22.0"
 anyhow = "1.0"
 bevy = { version = "0.20.1", default-features = false }
 big_space = { version = "0.14.0-rc.0", default-features = false, features = ["std", "i64"] }
-biscuit-auth = "6.0.0"
+biscuit-auth = "7.0.0-alpha.4"
 blake3 = "1.8"
 bytes = "1.12"
 ciborium = "0.2"

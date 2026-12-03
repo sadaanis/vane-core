@@ -12,7 +12,7 @@ use std::fmt::Write as _;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use biscuit_auth::builder::{AuthorizerBuilder, Term};
-use biscuit_auth::{Algorithm, Biscuit, KeyPair, PrivateKey, PublicKey};
+use biscuit_auth::{Algorithm, Biscuit, PrivateKey, PublicKey};
 use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
@@ -97,7 +97,7 @@ pub struct VerifiedIdentity {
 pub struct BiscuitIssuer {
     kid: u32,
     signing_key: SigningKey,
-    biscuit_keypair: KeyPair,
+    biscuit_private_key: PrivateKey,
     created_at_unix: u64,
 }
 
@@ -121,13 +121,12 @@ impl BiscuitIssuer {
         created_at_unix: u64,
     ) -> Result<Self, AuthError> {
         let signing_key = SigningKey::from_bytes(&seed);
-        let priv_key = PrivateKey::from_bytes(&seed, Algorithm::Ed25519)
+        let biscuit_private_key = PrivateKey::from_bytes(&seed, Algorithm::Ed25519)
             .map_err(|e| AuthError::InvalidKey(format!("biscuit private key: {e}")))?;
-        let biscuit_keypair = KeyPair::from(&priv_key);
         Ok(Self {
             kid,
             signing_key,
-            biscuit_keypair,
+            biscuit_private_key,
             created_at_unix,
         })
     }
@@ -201,7 +200,7 @@ impl BiscuitIssuer {
             .map_err(|e| AuthError::Issuance(format!("build biscuit datalog: {e}")))?;
 
         let biscuit = builder
-            .build(&self.biscuit_keypair)
+            .build(&self.biscuit_private_key)
             .map_err(|e| AuthError::Issuance(format!("sign biscuit: {e}")))?;
 
         biscuit
