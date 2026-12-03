@@ -6,9 +6,10 @@
 use tracing::info;
 
 fn main() -> anyhow::Result<()> {
+    let args: Vec<String> = std::env::args().collect();
+
     #[cfg(target_os = "linux")]
     {
-        let args: Vec<String> = std::env::args().collect();
         if args.iter().any(|arg| arg == vane_sandbox::WORKER_MODE_FLAG) {
             vane_sandbox::linux::run_linux_worker_from_args(&args)?;
             return Ok(());
@@ -31,6 +32,13 @@ fn main() -> anyhow::Result<()> {
         version = env!("CARGO_PKG_VERSION"),
         "Vane Client (Linux Native) initialized"
     );
+
+    if args.iter().any(|arg| arg == "--version-check") {
+        return Ok(());
+    }
+
+    let cfg = vane_client_app::parse_client_cli_args(&args);
+    vane_client_app::run_vane_client(cfg)?;
 
     Ok(())
 }

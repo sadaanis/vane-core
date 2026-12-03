@@ -1,0 +1,38 @@
+[package]
+name = "vane-net"
+description = "Server-authoritative Lightyear 0.31 + iroh 1.6 QUIC + aeronet 0.22 + leafwing-input-manager 0.22 rollback netcode and Lockstep-Lite replay journal for Project Vane."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[dependencies]
+aeronet_io.workspace = true
+bevy = { workspace = true, features = ["std", "multi_threaded", "serialize", "keyboard", "mouse", "bevy_state"] }
+blake3.workspace = true
+bytes.workspace = true
+ciborium.workspace = true
+glam.workspace = true
+iroh.workspace = true
+leafwing-input-manager.workspace = true
+lightyear.workspace = true
+lz4_flex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+smallvec.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+vane-physics.workspace = true
+vane-protocol.workspace = true
+vane-traits.workspace = true
+
+[dev-dependencies]
+vane-wasm-host.workspace = true
+wat = "1.264"
+
+[lints]
+workspace = true

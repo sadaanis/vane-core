@@ -1,0 +1,15 @@
+[package]
+name = "vane-wasm-gate-smoke"
+description = "Mandatory Browser Link Gate verifying bevy 0.20 + oxijolt + wasm-bindgen link cleanly for wasm32-unknown-unknown."
+version = "0.2.0-alpha.1"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+bevy = { version = "0.20.1", default-features = false, features = ["std", "web", "webgl2", "3d", "bevy_asset", "bevy_color", "bevy_core_pipeline", "bevy_pbr", "bevy_render", "bevy_scene", "bevy_window", "bevy_winit"] }
+oxijolt = { version = "1.6.0", default-features = false, features = ["cross-platform-deterministic", "double-precision", "glam033", "prebuilt"] }
+wasm-bindgen = "0.2"

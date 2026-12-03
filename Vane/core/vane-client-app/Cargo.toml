@@ -1,0 +1,48 @@
+[package]
+name = "vane-client-app"
+description = "Shared native Bevy 0.20 client runtime for Project Vane (Vulkan/DX12 rendering, oxijolt prediction, Lightyear/iroh netcode, leafwing input)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[dependencies]
+anyhow.workspace = true
+bevy = { workspace = true, features = [
+    "3d",
+    "bevy_asset",
+    "bevy_color",
+    "bevy_core_pipeline",
+    "bevy_gizmos",
+    "bevy_log",
+    "bevy_pbr",
+    "bevy_render",
+    "bevy_scene",
+    "bevy_state",
+    "bevy_text",
+    "bevy_ui",
+    "bevy_window",
+    "bevy_winit",
+    "default_font",
+    "keyboard",
+    "mouse",
+    "multi_threaded",
+    "png",
+    "tonemapping_luts",
+    "wayland",
+    "x11",
+] }
+glam.workspace = true
+iroh.workspace = true
+leafwing-input-manager.workspace = true
+lightyear.workspace = true
+tracing.workspace = true
+vane-branding.workspace = true
+vane-net.workspace = true
+vane-physics.workspace = true
+
+[lints]
+workspace = true

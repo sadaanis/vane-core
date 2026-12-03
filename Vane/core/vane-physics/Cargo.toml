@@ -1,0 +1,22 @@
+[package]
+name = "vane-physics"
+description = "Deterministic double-precision headless oxijolt (Jolt Physics 5.6) ECS bridge, rollback snapshots, queries, and floating-origin rebasing for Project Vane."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[dependencies]
+bevy = { workspace = true, features = ["std", "multi_threaded", "serialize"] }
+blake3.workspace = true
+glam.workspace = true
+oxijolt.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true

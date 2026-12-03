@@ -6,7 +6,10 @@ members = [
     "Vane/core/vane-traits",
     "Vane/core/vane-wasm-host",
     "Vane/core/vane-sandbox",
+    "Vane/core/vane-physics",
+    "Vane/core/vane-net",
     "Vane/core/vane-server-app",
+    "Vane/core/vane-client-app",
     "Linux/Client",
     "Linux/Server",
     "Linux/Vane VANTAGE",
@@ -15,13 +18,14 @@ members = [
     "Windows/Vane VANTAGE",
 ]
 exclude = [
+    "Vane/core/vane-wasm-gate-smoke",
     "Vane/sdk",
     "Vane/voidbreaker",
     "Vane/Self Hosted servers",
 ]
 
 [workspace.package]
-version = "0.1.0-alpha.3"
+version = "0.2.0-alpha.1"
 edition = "2024"
 rust-version = "1.97.1"
 license = "AGPL-3.0-or-later"
@@ -35,20 +39,34 @@ vane-protocol = { path = "Vane/core/vane-protocol" }
 vane-traits = { path = "Vane/core/vane-traits" }
 vane-wasm-host = { path = "Vane/core/vane-wasm-host" }
 vane-sandbox = { path = "Vane/core/vane-sandbox" }
+vane-physics = { path = "Vane/core/vane-physics" }
+vane-net = { path = "Vane/core/vane-net" }
 vane-server-app = { path = "Vane/core/vane-server-app" }
+vane-client-app = { path = "Vane/core/vane-client-app" }
 
-# Phase 1-3 dependencies
+# Phase 1-4 dependencies
+aeronet_io = "0.22.0"
 anyhow = "1.0"
+bevy = { version = "0.20.1", default-features = false }
 blake3 = "1.8"
+bytes = "1.12"
 ciborium = "0.2"
 ed25519-dalek = { version = "3.0", features = ["rand_core"] }
+glam = { version = "0.33.2", features = ["serde"] }
+iroh = "1.6.0"
 landlock = "0.4.8"
+leafwing-input-manager = { version = "0.22.0", default-features = false, features = ["keyboard", "mouse", "gamepad"] }
 libc = "0.2"
+lightyear = { version = "0.31.0", default-features = false, features = ["std", "client", "server", "replication", "prediction", "interpolation", "deterministic", "leafwing", "compression_lz4", "debug", "raw_connection"] }
+lz4_flex = "0.14"
+oxijolt = { version = "1.6.0", default-features = false, features = ["cross-platform-deterministic", "double-precision", "glam033", "prebuilt"] }
 seccompiler = "0.5.0"
 semver = { version = "1.0", features = ["serde"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
+smallvec = { version = "1.16", features = ["serde"] }
 thiserror = "2.0"
+tokio = { version = "1.54", features = ["rt-multi-thread", "sync", "time", "macros"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
 wasmtime = { version = "51.0.0", default-features = false, features = ["component-model", "cranelift", "runtime", "std"] }

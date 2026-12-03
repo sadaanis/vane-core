@@ -29,6 +29,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install native Linux graphics & input dev headers
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libudev-dev libwayland-dev pkg-config
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
@@ -37,6 +39,7 @@ jobs:
       - run: cargo test --workspace
       - run: cargo test -p vane-sandbox --features red-team-probes --test red_team_escape -- --nocapture
       - run: cargo build --package vane-client-linux --package vane-server-linux --package vane-vantage-linux
+      - run: cargo run --package vane-client-linux -- --headless --smoke-frames 30
 
   windows-native:
     name: Native Windows Build & Test
@@ -51,3 +54,17 @@ jobs:
       - run: cargo test --workspace
       - run: cargo test -p vane-sandbox --features red-team-probes --test red_team_escape -- --nocapture
       - run: cargo build --package vane-client-windows --package vane-server-windows --package vane-vantage-windows
+      - run: cargo run --package vane-client-windows -- --headless --smoke-frames 30
+
+  wasm32-browser-link-gate:
+    name: Browser Link Gate (wasm32-unknown-unknown)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: Vane/core/vane-wasm-gate-smoke
+      - run: cargo build --target wasm32-unknown-unknown --manifest-path Vane/core/vane-wasm-gate-smoke/Cargo.toml
