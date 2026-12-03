@@ -12,12 +12,14 @@ publish = false
 [dependencies]
 anyhow.workspace = true
 glam.workspace = true
+iroh.workspace = true
 redb.workspace = true
 thiserror.workspace = true
 tracing.workspace = true
 vane-physics.workspace = true
 vane-protocol.workspace = true
 vane-sandbox.workspace = true
+vane-stream.workspace = true
 vane-traits.workspace = true
 vane-wasm-host.workspace = true
 

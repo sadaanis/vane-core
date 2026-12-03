@@ -4,6 +4,36 @@ use std::collections::BTreeMap;
 
 use vane_protocol::{AssetHash, CommandRecord};
 
+/// Live streaming & rendering budget reading bridged into `vane:game/stream-budget@0.1.0`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct StreamBudgetReading {
+    /// Resident GPU VRAM used in MiB.
+    pub vram_used_mb: u32,
+    /// Configured GPU VRAM budget ceiling in MiB.
+    pub vram_budget_mb: u32,
+    /// Active draw calls this frame.
+    pub active_draw_calls: u32,
+    /// Maximum draw-call ceiling.
+    pub max_draw_calls: u32,
+    /// Effective streaming bandwidth in KiB/s.
+    pub foveal_bandwidth_kbps: u32,
+    /// Pending P0 blocking spawn-critical chunks.
+    pub pending_p0_chunks: u32,
+}
+
+impl Default for StreamBudgetReading {
+    fn default() -> Self {
+        Self {
+            vram_used_mb: 0,
+            vram_budget_mb: 2048,
+            active_draw_calls: 0,
+            max_draw_calls: 4000,
+            foveal_bandwidth_kbps: 0,
+            pending_p0_chunks: 0,
+        }
+    }
+}
+
 /// Normalized host callbacks invoked by WIT guest modules during a simulation tick.
 pub trait GuestHostCallbacks: Send {
     /// Receives decoded, aligned, Z-order-clamped commands flushed from `submit-command-buffer`.
@@ -72,6 +102,11 @@ pub trait GuestHostCallbacks: Send {
     /// Returns an error string if storage deletion fails.
     fn kv_delete(&mut self, _scope: &str, _key: &str) -> Result<(), String> {
         Err("storage backend not configured".to_owned())
+    }
+
+    /// Reads the current streaming & rendering budget snapshot for `vane:game/stream-budget`.
+    fn read_stream_budget(&self) -> StreamBudgetReading {
+        StreamBudgetReading::default()
     }
 }
 

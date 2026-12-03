@@ -1,0 +1,39 @@
+[package]
+name = "vane-stream"
+description = "Split lossless spatial asset streaming, 5-queue priority scheduler, XUBC7 KTX2 seek tables, FastCDC delta dedup, iroh-blobs P2P swarming, HTTP/3 R2 mirror client, and sharded SSD LRU cache"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[dependencies]
+blake3.workspace = true
+bytes.workspace = true
+ciborium.workspace = true
+fastcdc.workspace = true
+h3.workspace = true
+h3-quinn.workspace = true
+http.workspace = true
+imgio.workspace = true
+iroh.workspace = true
+iroh-blobs.workspace = true
+ktx2.workspace = true
+lz4_flex.workspace = true
+meshopt-pure.workspace = true
+quinn.workspace = true
+redb.workspace = true
+reqwest.workspace = true
+rustls.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+vane-protocol.workspace = true
+vane-traits.workspace = true
+zstd.workspace = true
+
+[lints]
+workspace = true

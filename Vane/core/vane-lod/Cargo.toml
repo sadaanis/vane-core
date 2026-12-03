@@ -1,0 +1,21 @@
+[package]
+name = "vane-lod"
+description = "Tier 1 automated meshopt-pure LOD0-LOD4 mesh simplification, Bevy VisibilityRange binding, octahedral billboard impostors, and HLOD spatial proxies"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[dependencies]
+bevy = { workspace = true, features = ["bevy_camera"] }
+glam.workspace = true
+meshopt-pure.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+vane-protocol.workspace = true
+
+[lints]
+workspace = true

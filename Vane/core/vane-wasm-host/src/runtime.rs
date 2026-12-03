@@ -409,13 +409,14 @@ macro_rules! impl_shared_host_traits {
             fn read_budget_snapshot(
                 &mut self,
             ) -> $mod_root::vane::game::stream_budget::BudgetSnapshot {
+                let s = self.callbacks.read_stream_budget();
                 $mod_root::vane::game::stream_budget::BudgetSnapshot {
-                    vram_used_mb: 0,
-                    vram_budget_mb: 2048,
-                    active_draw_calls: 0,
-                    max_draw_calls: 4000,
-                    foveal_bandwidth_kbps: 0,
-                    pending_p0_chunks: 0,
+                    vram_used_mb: s.vram_used_mb,
+                    vram_budget_mb: s.vram_budget_mb,
+                    active_draw_calls: s.active_draw_calls,
+                    max_draw_calls: s.max_draw_calls,
+                    foveal_bandwidth_kbps: s.foveal_bandwidth_kbps,
+                    pending_p0_chunks: s.pending_p0_chunks,
                 }
             }
         }

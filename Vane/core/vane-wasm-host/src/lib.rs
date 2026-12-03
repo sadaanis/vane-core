@@ -14,7 +14,7 @@ pub mod epoch;
 pub mod limits;
 pub mod runtime;
 
-pub use callbacks::{GuestHostCallbacks, NullHostCallbacks};
+pub use callbacks::{GuestHostCallbacks, NullHostCallbacks, StreamBudgetReading};
 pub use engine::{CompilerTier, VaneWasmEngine};
 pub use limits::{
     DEFAULT_MAX_INSTANCES, DEFAULT_MAX_MEMORIES, DEFAULT_MAX_MEMORY_BYTES,
