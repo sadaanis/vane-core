@@ -162,24 +162,42 @@ macro_rules! impl_shared_host_traits {
         impl $mod_root::vane::game::space_coord::Host for GuestStoreState {
             fn get_big_position(
                 &mut self,
-                _entity: u64,
+                entity: u64,
             ) -> Option<$mod_root::vane::game::space_coord::BigPosition> {
-                None
+                self.callbacks
+                    .get_big_position(entity)
+                    .map(
+                        |(cell, local)| $mod_root::vane::game::space_coord::BigPosition {
+                            cell_x: cell[0],
+                            cell_y: cell[1],
+                            cell_z: cell[2],
+                            local_x: local[0],
+                            local_y: local[1],
+                            local_z: local[2],
+                        },
+                    )
             }
 
             fn set_big_position(
                 &mut self,
-                _entity: u64,
-                _pos: $mod_root::vane::game::space_coord::BigPosition,
+                entity: u64,
+                pos: $mod_root::vane::game::space_coord::BigPosition,
             ) {
+                self.callbacks.set_big_position(
+                    entity,
+                    [pos.cell_x, pos.cell_y, pos.cell_z],
+                    [pos.local_x, pos.local_y, pos.local_z],
+                );
             }
 
             fn relative_offset(
                 &mut self,
-                _origin_entity: u64,
-                _target_entity: u64,
+                origin_entity: u64,
+                target_entity: u64,
             ) -> Option<$mod_root::vane::game::types::Vec3> {
-                None
+                self.callbacks
+                    .relative_offset(origin_entity, target_entity)
+                    .map(|[x, y, z]| $mod_root::vane::game::types::Vec3 { x, y, z })
             }
         }
 

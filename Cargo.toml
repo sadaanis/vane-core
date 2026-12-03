@@ -25,7 +25,7 @@ exclude = [
 ]
 
 [workspace.package]
-version = "0.2.0-alpha.1"
+version = "0.2.0-alpha.2"
 edition = "2024"
 rust-version = "1.97.1"
 license = "AGPL-3.0-or-later"
@@ -44,10 +44,11 @@ vane-net = { path = "Vane/core/vane-net" }
 vane-server-app = { path = "Vane/core/vane-server-app" }
 vane-client-app = { path = "Vane/core/vane-client-app" }
 
-# Phase 1-4 dependencies
+# Phase 1-5 dependencies
 aeronet_io = "0.22.0"
 anyhow = "1.0"
 bevy = { version = "0.20.1", default-features = false }
+big_space = { version = "0.14.0-rc.0", default-features = false, features = ["std", "i64"] }
 blake3 = "1.8"
 bytes = "1.12"
 ciborium = "0.2"
@@ -60,6 +61,7 @@ libc = "0.2"
 lightyear = { version = "0.31.0", default-features = false, features = ["std", "client", "server", "replication", "prediction", "interpolation", "deterministic", "leafwing", "compression_lz4", "debug", "raw_connection"] }
 lz4_flex = "0.14"
 oxijolt = { version = "1.6.0", default-features = false, features = ["cross-platform-deterministic", "double-precision", "glam033", "prebuilt"] }
+redb = "5.0.1"
 seccompiler = "0.5.0"
 semver = { version = "1.0", features = ["serde"] }
 serde = { version = "1.0", features = ["derive"] }
@@ -93,9 +95,11 @@ must_use_candidate = "allow"
 
 [profile.dev]
 opt-level = 1
+debug = "line-tables-only"
 
 [profile.dev.package."*"]
 opt-level = 3
+debug = 0
 
 [profile.release]
 lto = "thin"

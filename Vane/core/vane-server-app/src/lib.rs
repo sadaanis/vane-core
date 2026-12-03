@@ -4,6 +4,8 @@
 //! orchestration, Cranelift AOT compilation, Worker health monitoring, and automatic Worker
 //! recycling on trap/overrun are never duplicated across OS directories.
 
+pub mod host_callbacks;
+pub mod storage;
 pub mod supervisor;
 
 use std::path::Path;
@@ -12,6 +14,8 @@ use tracing::info;
 use vane_sandbox::{JailedWorkerHandle, SandboxError, WORKER_MODE_FLAG, WorkerInitReq};
 use vane_wasm_host::VaneWasmEngine;
 
+pub use host_callbacks::ServerHostCallbacks;
+pub use storage::{RedbWorldStore, StorageError, StorageQuotaConfig, StoredRecord};
 pub use supervisor::{ServerSupervisor, SupervisorConfig};
 
 /// Checks whether the current process was re-executed in OS-jailed Worker mode (`--vane-worker`).

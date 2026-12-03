@@ -148,6 +148,7 @@ pub fn run_vane_client(config: VaneClientConfig) -> anyhow::Result<()> {
             VanePhysicsPlugin {
                 config: VanePhysicsConfig::default(),
             },
+            crate::watchdog::VaneWatchdogPlugin,
         ));
 
     let server_stop = Arc::new(AtomicBool::new(false));

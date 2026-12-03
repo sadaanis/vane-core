@@ -5,5 +5,7 @@
 //! prediction, `leafwing-input-manager` actions, and `lightyear 0.31` + `iroh 1.6` QUIC links.
 
 pub mod slice;
+pub mod watchdog;
 
 pub use slice::{VaneClientConfig, parse_client_cli_args, run_vane_client};
+pub use watchdog::{DegradationTier, PerformanceWatchdog, VaneWatchdogPlugin, WatchdogConfig};

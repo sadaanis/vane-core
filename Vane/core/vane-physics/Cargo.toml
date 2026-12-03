@@ -11,6 +11,7 @@ publish = false
 
 [dependencies]
 bevy = { workspace = true, features = ["std", "multi_threaded", "serialize"] }
+big_space.workspace = true
 blake3.workspace = true
 glam.workspace = true
 oxijolt.workspace = true

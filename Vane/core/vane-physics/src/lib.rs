@@ -5,6 +5,8 @@
 //! - Native Bevy 0.20 clients (client-side prediction & misprediction rollback)
 //! - Browser `wasm32-unknown-unknown` builds (via `oxijolt` single-threaded `double-precision`)
 
+pub mod big_space_bridge;
+pub mod bubbles;
 pub mod queries;
 pub mod rebase;
 pub mod rollback;
@@ -16,6 +18,15 @@ use glam::{DVec3, Quat, Vec3};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
+pub use big_space_bridge::{
+    AuthoritativeBigSpaceRoot, VANE_GRID_CELL_EDGE_F64, VANE_GRID_CELL_EDGE_M,
+    VANE_GRID_SWITCH_THRESHOLD_M, VaneBigPosition, VaneBigSpaceCorePlugins, VaneBigSpacePlugin,
+    VaneBigSpaceRoot, VaneCellCoord, VaneFloatingOrigin, VaneSpatialGrid, vane_authoritative_grid,
+};
+pub use bubbles::{
+    BubbleId, BubbleRayHit, BubbleTransferReceipt, PhysicsBubble, PhysicsBubbleConfig,
+    PhysicsBubbleKind, PhysicsBubbleRegistry,
+};
 pub use oxijolt::BodyId;
 pub use queries::{VaneContactEvent, VaneContactKind, VaneOverlapHit, VaneRayHit};
 pub use rebase::RebaseResult;
