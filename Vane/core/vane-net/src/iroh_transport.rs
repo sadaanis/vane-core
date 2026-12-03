@@ -84,7 +84,7 @@ impl IrohEndpointConfig {
 /// Real `iroh 1.6.0` QUIC peer-to-peer / client-server transport implementing
 /// [`vane_traits::Transport`].
 pub struct IrohQuicTransport {
-    runtime: Arc<Runtime>,
+    runtime: Option<Runtime>,
     endpoint: Endpoint,
     peers: Arc<RwLock<HashMap<PeerEndpointId, Connection>>>,
     events_rx: mpsc::UnboundedReceiver<IrohEvent>,
@@ -97,14 +97,12 @@ impl IrohQuicTransport {
     /// # Errors
     /// Returns [`NetError::Iroh`] if Tokio runtime creation or `iroh` socket binding fails.
     pub fn bind(config: &IrohEndpointConfig) -> Result<Self, NetError> {
-        let runtime = Arc::new(
-            TokioRuntimeBuilder::new_multi_thread()
-                .worker_threads(2)
-                .enable_all()
-                .thread_name("vane-iroh-io")
-                .build()
-                .map_err(|err| NetError::Iroh(format!("tokio runtime init failed: {err}")))?,
-        );
+        let runtime = TokioRuntimeBuilder::new_multi_thread()
+            .worker_threads(2)
+            .enable_all()
+            .thread_name("vane-iroh-io")
+            .build()
+            .map_err(|err| NetError::Iroh(format!("tokio runtime init failed: {err}")))?;
 
         let endpoint = runtime.block_on(async {
             let mut builder = if config.loopback_only {
@@ -150,7 +148,7 @@ impl IrohQuicTransport {
         });
 
         Ok(Self {
-            runtime,
+            runtime: Some(runtime),
             endpoint,
             peers,
             events_rx,
@@ -169,11 +167,20 @@ impl IrohQuicTransport {
     /// # Errors
     /// Returns [`NetError::Iroh`] if QUIC handshake fails.
     pub fn connect(&self, remote: EndpointAddr) -> Result<PeerEndpointId, NetError> {
+        let Some(runtime) = self.runtime.as_ref() else {
+            return Err(NetError::Iroh(
+                "iroh transport runtime shut down".to_owned(),
+            ));
+        };
         let ep = self.endpoint.clone();
-        let conn = self.runtime.block_on(async move {
-            ep.connect(remote, VANE_GAME_ALPN)
-                .await
-                .map_err(|err| NetError::Iroh(format!("iroh connect failed: {err}")))
+        let conn = runtime.block_on(async move {
+            tokio::time::timeout(
+                std::time::Duration::from_secs(15),
+                ep.connect(remote, VANE_GAME_ALPN),
+            )
+            .await
+            .map_err(|_| NetError::Iroh("iroh connect timed out after 15s".to_owned()))?
+            .map_err(|err| NetError::Iroh(format!("iroh connect failed: {err}")))
         })?;
 
         let peer = peer_id_from_conn(&conn);
@@ -184,7 +191,7 @@ impl IrohQuicTransport {
 
         let peers_map = Arc::clone(&self.peers);
         let tx = self.events_tx.clone();
-        self.runtime.spawn(async move {
+        runtime.spawn(async move {
             spawn_connection_readers(conn, peer, peers_map, tx);
         });
 
@@ -254,7 +261,12 @@ impl IrohQuicTransport {
             .map_err(|_| TransportError::PayloadTooLarge(payload.len()))?;
         let owned = payload.to_vec();
 
-        self.runtime.spawn(async move {
+        let Some(runtime) = self.runtime.as_ref() else {
+            return Err(TransportError::Io(
+                "iroh transport runtime shut down".to_owned(),
+            ));
+        };
+        runtime.spawn(async move {
             match conn.open_bi().await {
                 Ok((mut send, _recv)) => {
                     if let Err(err) = send.write_all(&len_u32.to_le_bytes()).await {
@@ -289,10 +301,13 @@ impl Drop for IrohQuicTransport {
                 conn.close(0u32.into(), b"vane-shutdown");
             }
         }
-        let ep = self.endpoint.clone();
-        self.runtime.block_on(async move {
-            let _ = tokio::time::timeout(std::time::Duration::from_secs(2), ep.close()).await;
-        });
+        if let Some(runtime) = self.runtime.take() {
+            let ep = self.endpoint.clone();
+            runtime.block_on(async move {
+                let _ = tokio::time::timeout(std::time::Duration::from_secs(2), ep.close()).await;
+            });
+            runtime.shutdown_timeout(std::time::Duration::from_millis(500));
+        }
     }
 }
 

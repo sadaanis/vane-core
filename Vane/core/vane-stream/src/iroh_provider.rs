@@ -28,7 +28,7 @@ const IROH_THROTTLE_CHUNK_BYTES: u64 = 16 * 1024;
 /// Dedicated server or peer-swarm `iroh-blobs` host serving BLAKE3 content-addressed chunks over
 /// QUIC with live outbound `QoS` pacing (`ThrottleMode::Intercept`).
 pub struct IrohBlobServer {
-    runtime: Arc<Runtime>,
+    runtime: Option<Runtime>,
     store: MemStore,
     endpoint_addr: EndpointAddr,
     qos: Arc<UplinkQoSBudget>,
@@ -51,14 +51,12 @@ impl IrohBlobServer {
     /// # Errors
     /// Returns [`AssetProviderError::Network`] if the QUIC endpoint cannot bind.
     pub fn start_local(qos: Arc<UplinkQoSBudget>) -> Result<Self, AssetProviderError> {
-        let runtime = Arc::new(
-            tokio::runtime::Builder::new_multi_thread()
-                .worker_threads(2)
-                .enable_all()
-                .thread_name("vane-iroh-blobs-srv")
-                .build()
-                .map_err(|e| AssetProviderError::Network(format!("create tokio runtime: {e}")))?,
-        );
+        let runtime = tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(2)
+            .enable_all()
+            .thread_name("vane-iroh-blobs-srv")
+            .build()
+            .map_err(|e| AssetProviderError::Network(format!("create tokio runtime: {e}")))?;
 
         let qos_clone = Arc::clone(&qos);
 
@@ -80,7 +78,7 @@ impl IrohBlobServer {
         })?;
 
         Ok(Self {
-            runtime,
+            runtime: Some(runtime),
             store,
             endpoint_addr,
             qos,
@@ -94,10 +92,14 @@ impl IrohBlobServer {
     /// # Errors
     /// Returns [`AssetProviderError::Network`] if the store rejects the import.
     pub fn insert_blob(&self, data: Vec<u8>) -> Result<AssetHash, AssetProviderError> {
+        let Some(runtime) = self.runtime.as_ref() else {
+            return Err(AssetProviderError::Network(
+                "iroh-blobs server runtime shut down".to_owned(),
+            ));
+        };
         let expected = AssetHash::hash_bytes(&data);
         let store = self.store.clone();
-        let tag = self
-            .runtime
+        let tag = runtime
             .block_on(async move { store.blobs().add_bytes(data).await })
             .map_err(|e| AssetProviderError::Network(format!("add_bytes to iroh-blobs: {e}")))?;
         let actual = AssetHash::from_bytes(*tag.hash.as_bytes());
@@ -120,8 +122,15 @@ impl IrohBlobServer {
 
 impl Drop for IrohBlobServer {
     fn drop(&mut self) {
-        if let Some(router) = self.router.take() {
-            let _ = self.runtime.block_on(router.shutdown());
+        if let Some(runtime) = self.runtime.take() {
+            if let Some(router) = self.router.take() {
+                runtime.block_on(async move {
+                    let _ =
+                        tokio::time::timeout(std::time::Duration::from_secs(2), router.shutdown())
+                            .await;
+                });
+            }
+            runtime.shutdown_timeout(std::time::Duration::from_millis(500));
         }
     }
 }
@@ -150,7 +159,7 @@ fn spawn_qos_event_sender(qos: Arc<UplinkQoSBudget>) -> EventSender {
 /// a dedicated server (`"Host"`) or opted-in room peer (`"Swarm"`).
 pub struct IrohBlobProvider {
     label: &'static str,
-    runtime: Arc<Runtime>,
+    runtime: Option<Runtime>,
     endpoint: Option<Endpoint>,
     remote_addr: EndpointAddr,
     local_mem_store: MemStore,
@@ -180,14 +189,12 @@ impl IrohBlobProvider {
         label: &'static str,
         swarm_policy: SwarmPolicy,
     ) -> Result<Self, AssetProviderError> {
-        let runtime = Arc::new(
-            tokio::runtime::Builder::new_multi_thread()
-                .worker_threads(2)
-                .enable_all()
-                .thread_name("vane-iroh-blobs-cli")
-                .build()
-                .map_err(|e| AssetProviderError::Network(format!("create tokio runtime: {e}")))?,
-        );
+        let runtime = tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(2)
+            .enable_all()
+            .thread_name("vane-iroh-blobs-cli")
+            .build()
+            .map_err(|e| AssetProviderError::Network(format!("create tokio runtime: {e}")))?;
         let (endpoint, local_mem_store) = runtime.block_on(async move {
             let endpoint = Endpoint::builder(iroh::endpoint::presets::Minimal)
                 .bind()
@@ -200,7 +207,7 @@ impl IrohBlobProvider {
 
         Ok(Self {
             label,
-            runtime,
+            runtime: Some(runtime),
             endpoint: Some(endpoint),
             remote_addr,
             local_mem_store,
@@ -214,6 +221,11 @@ impl IrohBlobProvider {
     }
 
     fn fetch_verified_bytes(&self, hash: AssetHash) -> Result<Vec<u8>, AssetProviderError> {
+        let Some(runtime) = self.runtime.as_ref() else {
+            return Err(AssetProviderError::Network(
+                "iroh client runtime already shut down".to_owned(),
+            ));
+        };
         let Some(endpoint) = self.endpoint.as_ref() else {
             return Err(AssetProviderError::Network(
                 "iroh client endpoint already closed".to_owned(),
@@ -224,7 +236,7 @@ impl IrohBlobProvider {
         let store = self.local_mem_store.clone();
         let iroh_hash = Hash::from_bytes(*hash.as_bytes());
 
-        let bytes = self.runtime.block_on(async move {
+        let bytes = runtime.block_on(async move {
             let conn = endpoint
                 .connect(addr, iroh_blobs::ALPN)
                 .await
@@ -253,8 +265,15 @@ impl IrohBlobProvider {
 
 impl Drop for IrohBlobProvider {
     fn drop(&mut self) {
-        if let Some(endpoint) = self.endpoint.take() {
-            self.runtime.block_on(endpoint.close());
+        if let Some(runtime) = self.runtime.take() {
+            if let Some(endpoint) = self.endpoint.take() {
+                runtime.block_on(async move {
+                    let _ =
+                        tokio::time::timeout(std::time::Duration::from_secs(2), endpoint.close())
+                            .await;
+                });
+            }
+            runtime.shutdown_timeout(std::time::Duration::from_millis(500));
         }
     }
 }
