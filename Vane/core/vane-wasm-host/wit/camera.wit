@@ -1,0 +1,25 @@
+/// Host-managed camera rigs running outside deterministic rollback for silky 60-240+ FPS framing.
+interface camera {
+    use types.{entity-id, vec3};
+
+    /// Supported host camera rig topologies.
+    enum camera-rig-mode {
+        first-person,
+        third-person-spring,
+        cockpit-6dof,
+        orbital-chase,
+        spline-rail,
+    }
+
+    /// Bind the local player's camera rig to a target entity with smooth blend duration.
+    set-camera-rig: func(
+        mode: camera-rig-mode,
+        target: entity-id,
+        local-offset: vec3,
+        fov-deg: f32,
+        blend-secs: f32,
+    );
+
+    /// Trigger a cosmetic non-rollback camera impulse/shake (explosions, afterburner).
+    add-camera-shake: func(intensity: f32, duration-secs: f32);
+}

@@ -1,0 +1,8 @@
+/// Asynchronous voxel chunk edits & destruction (`block-mesh-bgm` + incremental colliders).
+interface voxel {
+    /// Edit a single voxel cell inside a destructible chunk volume; triggers async remesh + collider rebuild.
+    set-voxel: func(volume-id: u32, x: s32, y: s32, z: s32, material-id: u16);
+
+    /// Carve a spherical destruction crater asynchronously across intersecting voxel chunks.
+    carve-sphere: func(volume-id: u32, cx: f32, cy: f32, cz: f32, radius-m: f32);
+}

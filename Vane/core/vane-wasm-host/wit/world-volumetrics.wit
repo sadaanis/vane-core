@@ -1,0 +1,40 @@
+/// Planetary atmosphere, volumetric cloud shells, and interactive froxel fire/smoke volumes.
+interface world-volumetrics {
+    use types.{vec3};
+
+    /// Cloud projection topology.
+    enum cloud-mode {
+        planar,
+        spherical-shell,
+    }
+
+    /// Configure atmospheric scattering bound to the nearest planetary center.
+    set-planet-atmosphere: func(
+        center: vec3,
+        surface-radius-m: f32,
+        atmosphere-top-m: f32,
+        rayleigh-scale: f32,
+        mie-scale: f32,
+    );
+
+    /// Configure temporal raymarched fly-through volumetric clouds (`vane-clouds`).
+    set-cloud-layer: func(
+        mode: cloud-mode,
+        altitude-min-m: f32,
+        altitude-max-m: f32,
+        coverage: f32,
+        density: f32,
+    );
+
+    /// Spawn a deterministic HDR blackbody explosion / smoke plume in `vane-local-volumes`.
+    spawn-local-volume: func(
+        pos: vec3,
+        radius-m: f32,
+        temperature-k: f32,
+        smoke-density: f32,
+        lifetime-secs: f32,
+    );
+
+    /// Carve a deterministic cavity through active local smoke volumes (ships, projectiles).
+    carve-smoke-volume: func(pos: vec3, velocity: vec3, radius-m: f32);
+}

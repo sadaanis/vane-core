@@ -1,0 +1,23 @@
+/// Normalized action-mapped input frames (leafwing-input-manager + HOTAS / 6-DoF axes).
+interface input {
+    use types.{vec2, vec3};
+
+    /// Normalized player input snapshot for a single deterministic simulation tick.
+    record input-frame {
+        player-id: u64,
+        tick: u32,
+        /// Bitmask of pressed digital actions (fire, boost, flight-assist, jump, interact, etc.).
+        action-bits: u64,
+        /// Primary 2D movement or look stick (deadzone-normalized `[-1.0, 1.0]`).
+        move-axis: vec2,
+        /// 6-DoF translational thrust `(strafe, vertical, forward)` in `[-1.0, 1.0]`.
+        thrust-axis: vec3,
+        /// 6-DoF rotational rates `(pitch, yaw, roll)` in `[-1.0, 1.0]`.
+        rotation-axis: vec3,
+        /// Analog trigger values `(left, right)` in `[0.0, 1.0]`.
+        triggers: vec2,
+    }
+
+    /// Read the input frame for a player on the current simulation tick.
+    read-input-frame: func(player-id: u64) -> option<input-frame>;
+}

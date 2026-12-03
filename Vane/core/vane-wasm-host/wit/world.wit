@@ -1,0 +1,21 @@
+/// Core world manipulation, batched command ring, and spatial cell preloading.
+interface %world {
+    use types.{entity-id, asset-hash, transform};
+
+    /// Flush a packed little-endian command buffer (spawn, despawn, set-transform,
+    /// set-material, play-audio, ui-z-order) in a single FFI crossing per simulation tick.
+    submit-command-buffer: func(cmd-bytes: list<u8>) -> result<u32, string>;
+
+    /// Read packed snapshot of dirty host-owned transforms and physics contacts for this tick.
+    read-tick-events: func() -> list<u8>;
+
+    /// Hint the streaming scheduler to preload a 128 m spatial cell.
+    request-cell-preload: func(cell-x: s32, cell-y: s32, cell-z: s32);
+
+    /// Spawn a host-managed entity with optional BLAKE3 mesh and validated WESL shader hashes.
+    spawn-entity: func(
+        mesh: option<asset-hash>,
+        shader: option<asset-hash>,
+        xform: transform,
+    ) -> entity-id;
+}

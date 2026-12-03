@@ -1,0 +1,27 @@
+/// Character locomotion (`bevy_tnua`), IK targets, and 250 ms server hitbox rewind (`vane-combat`).
+interface character {
+    use types.{entity-id, vec3};
+
+    /// High-level locomotion command forwarded to `bevy_tnua` + `oxijolt`.
+    record locomotion-cmd {
+        desired-velocity: vec3,
+        desired-forward: vec3,
+        jump: bool,
+        crouch: bool,
+    }
+
+    /// Drive a character controller entity for the current simulation tick.
+    set-locomotion: func(entity: entity-id, cmd: locomotion-cmd);
+
+    /// Set a world-space IK effector target (e.g., hand grip, foot placement, look-at).
+    set-ik-target: func(entity: entity-id, bone-slot: u16, target-pos: vec3, weight: f32);
+
+    /// Perform a server-authoritative lag-compensated hitscan query rewound up to 250 ms.
+    combat-rewind-raycast: func(
+        shooter-player: u64,
+        origin: vec3,
+        dir: vec3,
+        max-dist: f32,
+        rewind-ms: u16,
+    ) -> option<entity-id>;
+}

@@ -1,0 +1,23 @@
+/// Hierarchical integer-grid floating-origin coordinates (`big_space` + `oxijolt` f64 bubbles).
+interface space-coord {
+    use types.{entity-id, vec3};
+
+    /// High-precision orbital/planetary coordinate combining 64-bit integer cell and local offset.
+    record big-position {
+        cell-x: s64,
+        cell-y: s64,
+        cell-z: s64,
+        local-x: f64,
+        local-y: f64,
+        local-z: f64,
+    }
+
+    /// Query an entity's authoritative hierarchical floating-origin coordinate.
+    get-big-position: func(entity: entity-id) -> option<big-position>;
+
+    /// Set an entity's hierarchical floating-origin coordinate.
+    set-big-position: func(entity: entity-id, pos: big-position);
+
+    /// Compute the single-precision relative vector from `origin-entity` to `target-entity`.
+    relative-offset: func(origin-entity: entity-id, target-entity: entity-id) -> option<vec3>;
+}

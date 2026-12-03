@@ -1,0 +1,10 @@
+/// Ocean Gerstner waves (`bevy_water`) and multi-point `oxijolt` buoyancy volumes.
+interface water {
+    use types.{entity-id, vec3};
+
+    /// Query deterministic ocean surface height and normal at world XZ coordinates.
+    sample-water-surface: func(x: f32, z: f32) -> tuple<f32, vec3>;
+
+    /// Register a dynamic rigid body for multi-point buoyancy simulation.
+    set-buoyancy-profile: func(entity: entity-id, density-kg-m3: f32, linear-drag: f32, angular-drag: f32);
+}

@@ -1,0 +1,23 @@
+/// Server-authoritative networking RPCs and simulation tick clock (Lightyear + iroh QUIC).
+interface net {
+    use types.{entity-id};
+
+    /// Delivery guarantees for guest RPC payloads.
+    enum channel {
+        unreliable-tick,
+        reliable-ordered,
+        reliable-unordered,
+    }
+
+    /// Enqueue an RPC to a specific player (server-side) or broadcast (`none`).
+    send-rpc: func(target-player: option<u64>, ch: channel, tag: u16, payload: list<u8>);
+
+    /// Drain incoming verified RPC tuples `(sender-player-id, tag, payload)` for this tick.
+    poll-rpcs: func() -> list<tuple<u64, u16, list<u8>>>;
+
+    /// Current deterministic simulation tick number.
+    local-tick: func() -> u32;
+
+    /// Return the authoritative owner player ID for a replicated entity, if any.
+    entity-owner: func(entity: entity-id) -> option<u64>;
+}

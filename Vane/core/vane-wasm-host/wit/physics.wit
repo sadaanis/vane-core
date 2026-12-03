@@ -1,0 +1,24 @@
+/// Deterministic 3D physics queries and impulses backed by oxijolt (Jolt Physics 5.6).
+interface physics {
+    use types.{entity-id, vec3};
+
+    /// Result of a raycast query against the physics world.
+    record ray-hit {
+        entity: entity-id,
+        point: vec3,
+        normal: vec3,
+        fraction: f32,
+    }
+
+    /// Cast a ray against physics layers specified by `layer-mask`.
+    raycast: func(origin: vec3, dir: vec3, max-dist: f32, layer-mask: u32) -> option<ray-hit>;
+
+    /// Apply an instantaneous linear impulse (N·s) to a dynamic rigid body.
+    apply-impulse: func(entity: entity-id, impulse: vec3);
+
+    /// Apply an instantaneous angular impulse (N·m·s) for 6-DoF flight & torque control.
+    apply-angular-impulse: func(entity: entity-id, torque-impulse: vec3);
+
+    /// Set desired virtual character controller velocity and jump trigger.
+    set-character-velocity: func(entity: entity-id, vel: vec3, jump: bool);
+}

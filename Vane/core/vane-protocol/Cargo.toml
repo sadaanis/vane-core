@@ -1,0 +1,24 @@
+[package]
+name = "vane-protocol"
+description = "Canonical Project Vane wire protocol, Ed25519-signed world manifests, BLAKE3 IDs, IPC framing, and batched command buffer codecs."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[dependencies]
+blake3.workspace = true
+ciborium.workspace = true
+ed25519-dalek.workspace = true
+semver.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

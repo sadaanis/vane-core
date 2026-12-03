@@ -1,0 +1,19 @@
+/// Native 2D sprites, tilemaps, and 2D rigid-body physics (`vane:2d`: tilemap/tiled/rapier2d).
+interface scene-2d {
+    use types.{asset-hash, entity-id, vec2};
+
+    /// Spawn a 2D sprite entity with a BLAKE3 texture handle and optional validated 2D shader.
+    spawn-sprite: func(
+        texture: asset-hash,
+        shader: option<asset-hash>,
+        pos: vec2,
+        size: vec2,
+        z-layer: f32,
+    ) -> entity-id;
+
+    /// Load a Tiled / chunked tilemap asset by BLAKE3 hash.
+    spawn-tilemap: func(tilemap-asset: asset-hash, origin: vec2) -> entity-id;
+
+    /// Apply a 2D physics impulse via `bevy_rapier2d`.
+    apply-impulse-2d: func(entity: entity-id, impulse: vec2);
+}

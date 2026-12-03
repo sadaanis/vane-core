@@ -1,0 +1,15 @@
+/// Foveated streaming & rendering budget telemetry (`vane-fovea` + `vane-stream`).
+interface stream-budget {
+    /// Live snapshot of client streaming & rendering budgets for guest adaptive scaling.
+    record budget-snapshot {
+        vram-used-mb: u32,
+        vram-budget-mb: u32,
+        active-draw-calls: u32,
+        max-draw-calls: u32,
+        foveal-bandwidth-kbps: u32,
+        pending-p0-chunks: u32,
+    }
+
+    /// Query current host budget and streaming queue pressure.
+    read-budget-snapshot: func() -> budget-snapshot;
+}

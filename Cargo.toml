@@ -2,6 +2,9 @@
 resolver = "3"
 members = [
     "Vane/core/vane-branding",
+    "Vane/core/vane-protocol",
+    "Vane/core/vane-traits",
+    "Vane/core/vane-wasm-host",
     "Linux/Client",
     "Linux/Server",
     "Linux/Vane VANTAGE",
@@ -26,12 +29,22 @@ homepage = "https://vane.sadaani.com"
 [workspace.dependencies]
 # Internal shared crates
 vane-branding = { path = "Vane/core/vane-branding" }
+vane-protocol = { path = "Vane/core/vane-protocol" }
+vane-traits = { path = "Vane/core/vane-traits" }
 
-# Phase 1 shared utilities (subsequent phases add their crates incrementally)
+# Phase 1-2 dependencies
 anyhow = "1.0"
+blake3 = "1.8"
+ciborium = "0.2"
+ed25519-dalek = { version = "3.0", features = ["rand_core"] }
+semver = { version = "1.0", features = ["serde"] }
 serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+wasmtime = { version = "51.0.0", default-features = false, features = ["component-model", "cranelift", "runtime", "std"] }
+wasmtime-wasi = "51.0.0"
 
 [workspace.lints.rust]
 unsafe_op_in_unsafe_fn = "warn"

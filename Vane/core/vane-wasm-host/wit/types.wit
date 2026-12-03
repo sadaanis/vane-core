@@ -1,0 +1,38 @@
+package vane:game@0.1.0;
+
+/// Fundamental value types shared across all Project Vane WIT interfaces.
+interface types {
+    /// Host-allocated opaque entity handle.
+    type entity-id = u64;
+
+    /// 256-bit BLAKE3 content-addressed digest packed as four little-endian u64 words.
+    type asset-hash = tuple<u64, u64, u64, u64>;
+
+    /// 3D single-precision vector.
+    record vec3 {
+        x: f32,
+        y: f32,
+        z: f32,
+    }
+
+    /// 2D single-precision vector.
+    record vec2 {
+        x: f32,
+        y: f32,
+    }
+
+    /// Unit quaternion rotation (x, y, z, w).
+    record quat {
+        x: f32,
+        y: f32,
+        z: f32,
+        w: f32,
+    }
+
+    /// Local-space 3D transform relative to the current floating-origin cell.
+    record transform {
+        pos: vec3,
+        rot: quat,
+        scale: vec3,
+    }
+}

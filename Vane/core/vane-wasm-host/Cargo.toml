@@ -1,0 +1,29 @@
+[package]
+name = "vane-wasm-host"
+description = "Deterministic Wasmtime 51.0+ Component Model host with Cranelift NaN canonicalization, AOT .cwasm, StoreLimits quotas, 1 ms epoch interruption, and WIT bindings."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[features]
+default = []
+# Local Vane VANTAGE Studio hot-reload compiler tier (Winch / Cranelift OptLevel::None).
+# NEVER enabled in production Client or Dedicated Server binaries.
+studio-dev-compiler = ["wasmtime/winch"]
+
+[dependencies]
+tracing.workspace = true
+vane-protocol.workspace = true
+vane-traits.workspace = true
+wasmtime.workspace = true
+wasmtime-wasi.workspace = true
+
+[dev-dependencies]
+wat = "1.264"
+
+[lints]
+workspace = true

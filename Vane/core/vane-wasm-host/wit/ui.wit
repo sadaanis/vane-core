@@ -1,0 +1,34 @@
+/// Sandboxed Flexbox/Grid HUD and 3D diegetic world-space UI (`vane:ui`).
+///
+/// SECURITY BOUNDARY: Host strictly clamps all guest UI Z-indices below the isolated
+/// top-camera platform chrome and Escape menu ceiling.
+interface ui {
+    use types.{entity-id, vec2};
+
+    /// Layout direction for sandboxed Flexbox containers.
+    enum flex-direction {
+        row,
+        column,
+    }
+
+    /// Descriptor for a sandboxed guest UI node.
+    record ui-node-desc {
+        node-id: u32,
+        parent-id: option<u32>,
+        direction: flex-direction,
+        size: vec2,
+        /// Requested layer order; host clamps strictly below `MAX_GUEST_UI_Z_ORDER`.
+        z-order: s32,
+        text: option<string>,
+        rgba-hex: u32,
+    }
+
+    /// Upsert a sandboxed 2D HUD node.
+    upsert-hud-node: func(desc: ui-node-desc) -> result<_, string>;
+
+    /// Attach a sandboxed UI tree as a 3D diegetic panel onto a world entity (e.g., cockpit MFD).
+    attach-diegetic-panel: func(entity: entity-id, root-node-id: u32, width-m: f32, height-m: f32);
+
+    /// Remove a previously created guest UI node and its subtree.
+    remove-ui-node: func(node-id: u32);
+}

@@ -1,0 +1,62 @@
+/// Canonical guest execution worlds enforcing strict capability separation between
+/// untrusted client scripts (`guest-module`) and authoritative server scripts (`server-guest-module`).
+
+/// Client-safe guest world (NEVER imports `storage`).
+world guest-module {
+    import types;
+    import %world;
+    import physics;
+    import net;
+    import input;
+    import space-coord;
+    import world-volumetrics;
+    import ui;
+    import scene-2d;
+    import character;
+    import water;
+    import voxel;
+    import camera;
+    import platform;
+    import stream-budget;
+
+    use types.{entity-id};
+
+    /// Initialize deterministic procedural state from the manifest's 64-bit world seed.
+    export init: func(world-seed: u64);
+
+    /// Execute one deterministic fixed-step simulation tick (`60 Hz`).
+    export tick: func(tick-index: u32, dt-secs: f32);
+
+    /// Serialize compact rollback-critical state for a single predicted entity (`<= 16 KB` cap).
+    export save-rollback-state: func(entity: entity-id) -> list<u8>;
+
+    /// Restore rollback-critical state for a single predicted entity during misprediction replay.
+    export load-rollback-state: func(entity: entity-id, bytes: list<u8>);
+}
+
+/// Authoritative dedicated-server guest world (includes quota-enforced `storage`).
+world server-guest-module {
+    import types;
+    import %world;
+    import physics;
+    import net;
+    import storage;
+    import input;
+    import space-coord;
+    import world-volumetrics;
+    import ui;
+    import scene-2d;
+    import character;
+    import water;
+    import voxel;
+    import camera;
+    import platform;
+    import stream-budget;
+
+    use types.{entity-id};
+
+    export init: func(world-seed: u64);
+    export tick: func(tick-index: u32, dt-secs: f32);
+    export save-rollback-state: func(entity: entity-id) -> list<u8>;
+    export load-rollback-state: func(entity: entity-id, bytes: list<u8>);
+}

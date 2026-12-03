@@ -1,0 +1,14 @@
+/// Quota-enforced persistent key-value storage (redb / fjall).
+///
+/// SECURITY BOUNDARY: Imported strictly by `server-guest-module` (`server.wasm`).
+/// `client.wasm` (`guest-module`) cannot link this interface.
+interface storage {
+    /// Read a value under `(world_id, scope, key)`.
+    kv-get: func(scope: string, key: string) -> option<list<u8>>;
+
+    /// Write a value (max key 256 B, max value 64 KB, world disk quota enforced by host).
+    kv-put: func(scope: string, key: string, val: list<u8>) -> result<_, string>;
+
+    /// Delete a key from the specified scope.
+    kv-delete: func(scope: string, key: string) -> result<_, string>;
+}

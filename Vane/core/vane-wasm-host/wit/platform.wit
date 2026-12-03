@@ -1,0 +1,22 @@
+/// Platform social, atomic CAS datastore, party, and Elo/region matchmaking APIs (`vane.sadaani.com/v1/*`).
+interface platform {
+    /// Result of an atomic Compare-And-Swap datastore read.
+    record cas-entry {
+        version: u64,
+        value: list<u8>,
+    }
+
+    /// Read a cross-server datastore record with its CAS version tag.
+    datastore-get: func(namespace: string, key: string) -> option<cas-entry>;
+
+    /// Atomically update a datastore record if `expected-version` matches (`0` = create-if-absent).
+    datastore-cas-put: func(
+        namespace: string,
+        key: string,
+        expected-version: u64,
+        value: list<u8>,
+    ) -> result<u64, string>;
+
+    /// Enqueue a party or player into regional/Elo matchmaking for a target `world-id`.
+    request-matchmake: func(world-id: string, region-hint: option<string>) -> result<string, string>;
+}
