@@ -27,7 +27,7 @@ exclude = [
 ]
 
 [workspace.package]
-version = "0.2.0-alpha.3"
+version = "0.2.0-alpha.4"
 edition = "2024"
 rust-version = "1.97.1"
 license = "AGPL-3.0-or-later"
@@ -48,11 +48,12 @@ vane-lod = { path = "Vane/core/vane-lod" }
 vane-server-app = { path = "Vane/core/vane-server-app" }
 vane-client-app = { path = "Vane/core/vane-client-app" }
 
-# Phase 1-6 dependencies
+# Phase 1-7 dependencies
 aeronet_io = "0.22.0"
 anyhow = "1.0"
 bevy = { version = "0.20.1", default-features = false }
 big_space = { version = "0.14.0-rc.0", default-features = false, features = ["std", "i64"] }
+biscuit-auth = "6.0.0"
 blake3 = "1.8"
 bytes = "1.12"
 ciborium = "0.2"

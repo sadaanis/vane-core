@@ -4,7 +4,10 @@
 //! orchestration, Cranelift AOT compilation, Worker health monitoring, and automatic Worker
 //! recycling on trap/overrun are never duplicated across OS directories.
 
+pub mod auth;
 pub mod blobs;
+pub mod blocklist;
+pub mod heartbeat;
 pub mod host_callbacks;
 pub mod storage;
 pub mod supervisor;
@@ -15,7 +18,12 @@ use tracing::info;
 use vane_sandbox::{JailedWorkerHandle, SandboxError, WORKER_MODE_FLAG, WorkerInitReq};
 use vane_wasm_host::VaneWasmEngine;
 
+pub use auth::{ServerAuthMode, ServerAuthenticator};
 pub use blobs::{ServerBlobHost, ServerBlobHostConfig};
+pub use blocklist::SafetyBlocklistStore;
+pub use heartbeat::{
+    DEFAULT_HEARTBEAT_INTERVAL, HeartbeatConfig, OFFICIAL_CONTROL_PLANE_URL, ServerHeartbeatClient,
+};
 pub use host_callbacks::ServerHostCallbacks;
 pub use storage::{RedbWorldStore, StorageError, StorageQuotaConfig, StoredRecord};
 pub use supervisor::{ServerSupervisor, SupervisorConfig};

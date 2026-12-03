@@ -2,6 +2,7 @@
 //! hashes, Supervisor/Worker binary IPC framing, save schema versioning, and batched FFI
 //! command buffer serialization.
 
+pub mod biscuit;
 pub mod blake3_id;
 pub mod cmd_buffer;
 pub mod handshake;
@@ -9,6 +10,12 @@ pub mod ipc;
 pub mod manifest;
 pub mod save_schema;
 
+pub use biscuit::{
+    AuthError, BiscuitIssuer, BiscuitRootKeyInfo, DEFAULT_BISCUIT_TTL_SECS, OfflineBiscuitVerifier,
+    SafetyBlocklistPayload, ServerHeartbeatPayload, SignedSafetyBlocklist, SignedServerHeartbeat,
+    VaneRelayDiscovery, VaneWellKnownKeys, VerifiedIdentity, current_unix_secs, decode_hex_32,
+    decode_hex_64, encode_hex, verify_endpoint_proof_of_possession,
+};
 pub use blake3_id::{AssetHash, AssetHashError};
 pub use cmd_buffer::{
     CommandBufferDecoder, CommandBufferEncoder, CommandHeader, CommandOp, CommandRecord,

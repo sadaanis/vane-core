@@ -11,9 +11,13 @@ publish = false
 
 [dependencies]
 anyhow.workspace = true
+ed25519-dalek.workspace = true
 glam.workspace = true
 iroh.workspace = true
 redb.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
 thiserror.workspace = true
 tracing.workspace = true
 vane-physics.workspace = true
