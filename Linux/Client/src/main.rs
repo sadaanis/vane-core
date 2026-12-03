@@ -6,6 +6,15 @@
 use tracing::info;
 
 fn main() -> anyhow::Result<()> {
+    #[cfg(target_os = "linux")]
+    {
+        let args: Vec<String> = std::env::args().collect();
+        if args.iter().any(|arg| arg == vane_sandbox::WORKER_MODE_FLAG) {
+            vane_sandbox::linux::run_linux_worker_from_args(&args)?;
+            return Ok(());
+        }
+    }
+
     tracing_subscriber::fmt()
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env()
@@ -18,6 +27,7 @@ fn main() -> anyhow::Result<()> {
         platform = vane_branding::PLATFORM_NAME,
         origin = vane_branding::CANONICAL_ORIGIN,
         target = "linux-native",
+        sandbox = "memfd+landlock+seccompiler-tsync",
         version = env!("CARGO_PKG_VERSION"),
         "Vane Client (Linux Native) initialized"
     );

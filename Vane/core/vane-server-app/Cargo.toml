@@ -1,0 +1,21 @@
+[package]
+name = "vane-server-app"
+description = "Shared platform-agnostic Vane Dedicated Server Supervisor & Worker orchestration (AGPLv3 + Wasm Runtime Exception)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[dependencies]
+anyhow.workspace = true
+tracing.workspace = true
+vane-protocol.workspace = true
+vane-sandbox.workspace = true
+vane-traits.workspace = true
+vane-wasm-host.workspace = true
+
+[lints]
+workspace = true

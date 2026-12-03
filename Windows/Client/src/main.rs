@@ -1,11 +1,20 @@
 //! Native Windows Vane Client entrypoint.
 //!
 //! Targets native Windows execution (DX12/Vulkan swapchain, Windows HDR headroom hooks,
-//! AppContainer/LPAC worker isolation, Velopack delta updates).
+//! `StrictLpac` `AppContainer` worker isolation, Velopack delta updates).
 
 use tracing::info;
 
 fn main() -> anyhow::Result<()> {
+    #[cfg(target_os = "windows")]
+    {
+        let args: Vec<String> = std::env::args().collect();
+        if args.iter().any(|arg| arg == vane_sandbox::WORKER_MODE_FLAG) {
+            vane_sandbox::windows::run_windows_worker_from_args(&args)?;
+            return Ok(());
+        }
+    }
+
     tracing_subscriber::fmt()
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env()
@@ -18,6 +27,7 @@ fn main() -> anyhow::Result<()> {
         platform = vane_branding::PLATFORM_NAME,
         origin = vane_branding::CANONICAL_ORIGIN,
         target = "windows-native",
+        sandbox = "strict-lpac+job-object",
         version = env!("CARGO_PKG_VERSION"),
         "Vane Client (Windows Native) initialized"
     );

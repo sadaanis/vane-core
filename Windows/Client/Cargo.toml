@@ -1,6 +1,6 @@
 [package]
 name = "vane-client-windows"
-description = "Native Windows Vane Client binary (DX12/Vulkan, HDR headroom hooks, AppContainer/LPAC sandbox, Velopack)."
+description = "Native Windows Vane Client binary (DX12/Vulkan, HDR headroom hooks, StrictLpac AppContainer sandbox, Velopack)."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -18,6 +18,9 @@ anyhow.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
 vane-branding.workspace = true
+
+[target.'cfg(target_os = "windows")'.dependencies]
+vane-sandbox.workspace = true
 
 [lints]
 workspace = true

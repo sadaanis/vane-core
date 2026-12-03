@@ -1,0 +1,39 @@
+[package]
+name = "vane-sandbox"
+description = "Native two-process Supervisor/Worker OS isolation: Linux memfd+Landlock+seccompiler BPF TSYNC and Windows AppContainer/LPAC+Job Object+Named Pipe."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[features]
+default = []
+# Enables red-team escape probes inside the Worker binary strictly for automated security CI tests.
+red-team-probes = []
+
+[dependencies]
+ciborium.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+vane-protocol.workspace = true
+vane-traits.workspace = true
+vane-wasm-host.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+landlock.workspace = true
+libc.workspace = true
+seccompiler.workspace = true
+
+[target.'cfg(target_os = "windows")'.dependencies]
+ziyuan-sandbox-windows.workspace = true
+
+[dev-dependencies]
+vane-server-app.workspace = true
+wat = "1.264"
+
+[lints]
+workspace = true
