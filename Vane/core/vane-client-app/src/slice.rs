@@ -205,6 +205,9 @@ pub fn run_vane_client(config: VaneClientConfig) -> anyhow::Result<()> {
         app.run();
     }
 
+    // Drop the client Bevy App (and its IrohClientLink) BEFORE joining the embedded loopback
+    // server thread so the server's `iroh::Endpoint::close()` never waits on an open client socket.
+    drop(app);
     server_stop.store(true, Ordering::Relaxed);
     if let Some(handle) = server_thread {
         let _ = handle.join();

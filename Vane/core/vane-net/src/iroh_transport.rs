@@ -284,9 +284,14 @@ impl IrohQuicTransport {
 
 impl Drop for IrohQuicTransport {
     fn drop(&mut self) {
+        if let Ok(mut peers) = self.peers.write() {
+            for (_, conn) in peers.drain() {
+                conn.close(0u32.into(), b"vane-shutdown");
+            }
+        }
         let ep = self.endpoint.clone();
         self.runtime.block_on(async move {
-            ep.close().await;
+            let _ = tokio::time::timeout(std::time::Duration::from_secs(2), ep.close()).await;
         });
     }
 }
