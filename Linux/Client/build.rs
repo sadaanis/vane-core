@@ -25,15 +25,14 @@ fn main() {
         return;
     };
     let out_path = PathBuf::from(out_dir);
-    let Some(build_dir) = out_path.parent().and_then(Path::parent) else {
+    let Some(build_dir) = find_cargo_build_dir(&out_path) else {
         return;
     };
     let Some(profile_dir) = build_dir.parent() else {
         return;
     };
 
-    let src = find_phonon_lib(build_dir, lib_name);
-    if let Some(src_path) = src {
+    if let Some(src_path) = find_phonon_lib(build_dir, lib_name) {
         let dest = profile_dir.join(lib_name);
         println!("cargo::rerun-if-changed={}", src_path.display());
         println!("cargo::rerun-if-changed={}", dest.display());
@@ -52,6 +51,14 @@ fn main() {
     }
 }
 
+/// Locates `target/<profile>/build` from `OUT_DIR` across both legacy (`build/<pkg>-<hash>/out`)
+/// and modern (`build/<pkg>/<hash>/out`) Cargo layouts.
+fn find_cargo_build_dir(out_dir: &Path) -> Option<&Path> {
+    out_dir
+        .ancestors()
+        .find(|p| p.file_name().is_some_and(|n| n == "build"))
+}
+
 fn find_phonon_lib(build_dir: &Path, lib_name: &str) -> Option<PathBuf> {
     if let Ok(manual_dir) = env::var("STEAMAUDIO_LIB_DIR") {
         let candidate = Path::new(&manual_dir).join(lib_name);
@@ -59,6 +66,19 @@ fn find_phonon_lib(build_dir: &Path, lib_name: &str) -> Option<PathBuf> {
             return Some(candidate);
         }
     }
+
+    // Modern Cargo layout: `build/audionimbus-sys/<hash>/out/lib/<lib_name>`.
+    let modern_pkg_dir = build_dir.join("audionimbus-sys");
+    if let Ok(entries) = fs::read_dir(&modern_pkg_dir) {
+        for entry in entries.flatten() {
+            let candidate = entry.path().join("out").join("lib").join(lib_name);
+            if candidate.is_file() {
+                return Some(candidate);
+            }
+        }
+    }
+
+    // Legacy Cargo layout: `build/audionimbus-sys-<hash>/out/lib/<lib_name>`.
     let entries = fs::read_dir(build_dir).ok()?;
     for entry in entries.flatten() {
         let name = entry.file_name();
