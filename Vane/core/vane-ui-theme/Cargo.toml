@@ -1,0 +1,17 @@
+[package]
+name = "vane-ui-theme"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "Aerospace-precision dark visual design tokens and reusable bevy_egui 0.43.1 widgets for Vane Client and Vane VANTAGE."
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+bevy_egui.workspace = true
+vane-branding.workspace = true

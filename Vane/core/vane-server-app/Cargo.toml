@@ -16,6 +16,7 @@ glam.workspace = true
 iroh.workspace = true
 redb.workspace = true
 reqwest.workspace = true
+rustrict.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true

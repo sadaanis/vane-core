@@ -35,15 +35,23 @@ bevy = { workspace = true, features = [
     "wayland",
     "x11",
 ] }
+bevy_egui.workspace = true
 glam.workspace = true
 iroh.workspace = true
 leafwing-input-manager.workspace = true
 lightyear.workspace = true
+thiserror.workspace = true
 tracing.workspace = true
 vane-audio.workspace = true
 vane-branding.workspace = true
 vane-net.workspace = true
 vane-physics.workspace = true
+vane-protocol.workspace = true
+vane-shader-guard.workspace = true
+vane-ui-theme.workspace = true
+
+[dev-dependencies]
+tempfile = "3"
 
 [lints]
 workspace = true

@@ -37,6 +37,8 @@ pub struct VaneClientConfig {
     /// Boot an embedded loopback `iroh` QUIC + Lightyear peer inside the slice for zero-setup
     /// live verification.
     pub embedded_loopback_peer: bool,
+    /// Optional `vane://` deep link supplied on the command line (OS protocol handler).
+    pub startup_deep_link: Option<crate::deep_link::VaneDeepLink>,
 }
 
 impl Default for VaneClientConfig {
@@ -46,11 +48,12 @@ impl Default for VaneClientConfig {
             smoke_frames: None,
             window_title: format!("{} — Native Vertical Slice", vane_branding::PLATFORM_NAME),
             embedded_loopback_peer: true,
+            startup_deep_link: None,
         }
     }
 }
 
-/// Parses `--headless` and `--smoke-frames <N>` CLI flags into [`VaneClientConfig`].
+/// Parses `--headless`, `--smoke-frames <N>`, and `vane://...` CLI arguments into [`VaneClientConfig`].
 pub fn parse_client_cli_args(args: &[String]) -> VaneClientConfig {
     let mut cfg = VaneClientConfig::default();
     if args.iter().any(|a| a == "--headless") {
@@ -60,6 +63,13 @@ pub fn parse_client_cli_args(args: &[String]) -> VaneClientConfig {
         && let Ok(n) = pair[1].parse::<u32>()
     {
         cfg.smoke_frames = Some(n);
+    }
+    if let Some(uri) = args
+        .iter()
+        .find(|a| a.starts_with(crate::deep_link::VANE_URI_SCHEME))
+        && let Ok(parsed) = crate::deep_link::VaneDeepLink::parse(uri)
+    {
+        cfg.startup_deep_link = Some(parsed);
     }
     cfg
 }
@@ -155,6 +165,10 @@ pub fn run_vane_client(config: VaneClientConfig) -> anyhow::Result<()> {
             },
             VaneAudioPlugin {
                 headless: config.headless,
+            },
+            crate::main_menu::VaneClientUiPlugin {
+                headless: config.headless,
+                startup_deep_link: config.startup_deep_link.clone(),
             },
             crate::watchdog::VaneWatchdogPlugin,
         ));

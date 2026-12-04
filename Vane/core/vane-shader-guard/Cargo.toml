@@ -1,0 +1,26 @@
+[package]
+name = "vane-shader-guard"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "Static WGSL/WESL shader complexity guardrails (naga 30.0.2 + wesl 0.6.0) and persistent redb wgpu::DeviceLost quarantine store for Project Vane."
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+naga.workspace = true
+redb.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+vane-protocol.workspace = true
+wesl.workspace = true
+
+[dev-dependencies]
+tempfile = "3"

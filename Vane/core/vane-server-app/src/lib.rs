@@ -7,6 +7,7 @@
 pub mod auth;
 pub mod blobs;
 pub mod blocklist;
+pub mod chat_moderation;
 pub mod heartbeat;
 pub mod host_callbacks;
 pub mod storage;
@@ -21,6 +22,10 @@ use vane_wasm_host::VaneWasmEngine;
 pub use auth::{ServerAuthMode, ServerAuthenticator};
 pub use blobs::{ServerBlobHost, ServerBlobHostConfig};
 pub use blocklist::SafetyBlocklistStore;
+pub use chat_moderation::{
+    ChatBlockReason, ChatModerationConfig, ChatModerationOutcome, ChatModerator,
+    MAX_CHAT_MESSAGE_BYTES,
+};
 pub use heartbeat::{
     DEFAULT_HEARTBEAT_INTERVAL, HeartbeatConfig, OFFICIAL_CONTROL_PLANE_URL, ServerHeartbeatClient,
 };
