@@ -1,0 +1,37 @@
+[package]
+name = "vane-audio"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "Studio-grade lock-free Firewheel/bevy_seedling DSP graph, Steam Audio (audionimbus) spatial acoustics, EBU R128 loudness metering, and pure-Rust FLAC/Opus codecs for Project Vane."
+publish = false
+
+[lints]
+workspace = true
+
+[features]
+default = ["steam-audio"]
+# Enables Valve Steam Audio 4.8.x HRTF binaural spatialization, geometry occlusion, and reflections.
+steam-audio = ["dep:audionimbus"]
+
+[dependencies]
+audioadapter-buffers.workspace = true
+bevy = { workspace = true, features = ["std", "bevy_asset", "bevy_log"] }
+bevy_seedling.workspace = true
+ciborium.workspace = true
+claxon.workspace = true
+ebur128.workspace = true
+firewheel.workspace = true
+glam.workspace = true
+opus-rs.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+vane-protocol.workspace = true
+vane-traits.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+audionimbus = { workspace = true, optional = true }

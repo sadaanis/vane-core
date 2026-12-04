@@ -40,6 +40,7 @@ iroh.workspace = true
 leafwing-input-manager.workspace = true
 lightyear.workspace = true
 tracing.workspace = true
+vane-audio.workspace = true
 vane-branding.workspace = true
 vane-net.workspace = true
 vane-physics.workspace = true

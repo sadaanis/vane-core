@@ -58,10 +58,14 @@ pub enum CommandOp {
     DespawnEntities = 0x0002,
     /// Bind a validated material/shader asset hash to an entity (`8 + 32 = 40 bytes`).
     SetMaterial = 0x0003,
-    /// Trigger spatial audio playback (`8 entity + 32 clip hash + 4 gain f32 = 44 bytes`).
+    /// Trigger spatial audio playback (`8 entity + 32 clip hash + 4 gain f32 = 44 bytes`; header `flags` carries target bus ID).
     PlayAudio = 0x0004,
     /// Set guest UI node Z-order (`4 node_id + 4 z_order = 8 bytes`; host clamps `<= MAX_GUEST_UI_Z_ORDER`).
     SetUiZOrder = 0x0005,
+    /// Set mixer bus gain with smooth ramp (`4 bus_id + 4 gain_db + 4 ramp_ms = 12 bytes`).
+    SetBusGain = 0x0006,
+    /// Trigger automatic bus ducking envelope (`4 target_bus_id + 4 duck_db + 4 attack_ms + 4 hold_ms + 4 release_ms = 20 bytes`).
+    TriggerBusDuck = 0x0007,
 }
 
 impl TryFrom<u16> for CommandOp {
@@ -74,6 +78,8 @@ impl TryFrom<u16> for CommandOp {
             0x0003 => Ok(Self::SetMaterial),
             0x0004 => Ok(Self::PlayAudio),
             0x0005 => Ok(Self::SetUiZOrder),
+            0x0006 => Ok(Self::SetBusGain),
+            0x0007 => Ok(Self::TriggerBusDuck),
             other => Err(CommandBufferError::UnknownOpcode(other)),
         }
     }
@@ -123,8 +129,10 @@ pub enum CommandRecord {
         entity_id: u64,
         /// BLAKE3 digest of audio asset.
         clip_hash: AssetHash,
-        /// Linear gain scalar.
+        /// Linear gain scalar (clamped to `[0.0, 4.0]` on decode).
         gain: f32,
+        /// Target mixer bus identifier (`0` = default SFX bus).
+        bus_id: u16,
     },
     /// Sandboxed UI Z-order update (already clamped `<= MAX_GUEST_UI_Z_ORDER` on decode).
     SetUiZOrder {
@@ -132,6 +140,28 @@ pub enum CommandRecord {
         node_id: u32,
         /// Clamped Z-order strictly below platform chrome ceiling.
         clamped_z_order: i32,
+    },
+    /// Mixer bus gain adjustment (gain clamped to `[-96.0, +12.0] dB` on decode).
+    SetBusGain {
+        /// Target mixer bus identifier.
+        bus_id: u32,
+        /// Target gain in decibels (`[-96.0, +12.0] dB`).
+        gain_db: f32,
+        /// Smooth ramp duration in milliseconds (`<= 60_000 ms`).
+        ramp_ms: u32,
+    },
+    /// Trigger automatic ducking on a target mixer bus.
+    TriggerBusDuck {
+        /// Target mixer bus to attenuate (e.g. Music bus when Voice speaks).
+        target_bus_id: u32,
+        /// Attenuation depth in decibels (clamped to `[-48.0, 0.0] dB`).
+        duck_db: f32,
+        /// Attack ramp duration in milliseconds.
+        attack_ms: u32,
+        /// Hold duration in milliseconds.
+        hold_ms: u32,
+        /// Release ramp duration in milliseconds.
+        release_ms: u32,
     },
 }
 
@@ -197,12 +227,48 @@ impl CommandBufferEncoder {
         self.buf.extend_from_slice(material_hash.as_bytes());
     }
 
-    /// Appends a [`CommandOp::PlayAudio`] command.
+    /// Appends a [`CommandOp::PlayAudio`] command targeting the default SFX bus (`bus_id = 0`).
     pub fn push_play_audio(&mut self, entity_id: u64, clip_hash: AssetHash, gain: f32) {
-        self.write_header(CommandOp::PlayAudio, 0, 44);
+        self.push_play_audio_on_bus(entity_id, clip_hash, gain, 0);
+    }
+
+    /// Appends a [`CommandOp::PlayAudio`] command targeting a specific mixer `bus_id`.
+    pub fn push_play_audio_on_bus(
+        &mut self,
+        entity_id: u64,
+        clip_hash: AssetHash,
+        gain: f32,
+        bus_id: u16,
+    ) {
+        self.write_header(CommandOp::PlayAudio, bus_id, 44);
         self.buf.extend_from_slice(&entity_id.to_le_bytes());
         self.buf.extend_from_slice(clip_hash.as_bytes());
         self.buf.extend_from_slice(&gain.to_le_bytes());
+    }
+
+    /// Appends a [`CommandOp::SetBusGain`] command.
+    pub fn push_set_bus_gain(&mut self, bus_id: u32, gain_db: f32, ramp_ms: u32) {
+        self.write_header(CommandOp::SetBusGain, 0, 12);
+        self.buf.extend_from_slice(&bus_id.to_le_bytes());
+        self.buf.extend_from_slice(&gain_db.to_le_bytes());
+        self.buf.extend_from_slice(&ramp_ms.to_le_bytes());
+    }
+
+    /// Appends a [`CommandOp::TriggerBusDuck`] command.
+    pub fn push_trigger_bus_duck(
+        &mut self,
+        target_bus_id: u32,
+        duck_db: f32,
+        attack_ms: u32,
+        hold_ms: u32,
+        release_ms: u32,
+    ) {
+        self.write_header(CommandOp::TriggerBusDuck, 0, 20);
+        self.buf.extend_from_slice(&target_bus_id.to_le_bytes());
+        self.buf.extend_from_slice(&duck_db.to_le_bytes());
+        self.buf.extend_from_slice(&attack_ms.to_le_bytes());
+        self.buf.extend_from_slice(&hold_ms.to_le_bytes());
+        self.buf.extend_from_slice(&release_ms.to_le_bytes());
     }
 
     /// Appends a [`CommandOp::SetUiZOrder`] command.
@@ -240,6 +306,7 @@ impl CommandBufferDecoder {
                 return Err(CommandBufferError::Truncated(cursor));
             }
             let raw_op = u16::from_le_bytes([bytes[cursor], bytes[cursor + 1]]);
+            let flags = u16::from_le_bytes([bytes[cursor + 2], bytes[cursor + 3]]);
             let opcode = CommandOp::try_from(raw_op)?;
             let payload_len = u32::from_le_bytes([
                 bytes[cursor + 4],
@@ -262,8 +329,10 @@ impl CommandBufferDecoder {
                 CommandOp::SetTransforms => decode_transforms(payload)?,
                 CommandOp::DespawnEntities => decode_despawns(payload)?,
                 CommandOp::SetMaterial => decode_set_material(payload)?,
-                CommandOp::PlayAudio => decode_play_audio(payload)?,
+                CommandOp::PlayAudio => decode_play_audio(payload, flags)?,
                 CommandOp::SetUiZOrder => decode_ui_z_order(payload)?,
+                CommandOp::SetBusGain => decode_set_bus_gain(payload)?,
+                CommandOp::TriggerBusDuck => decode_trigger_bus_duck(payload)?,
             };
             out.push(record);
         }
@@ -348,7 +417,13 @@ fn decode_set_material(payload: &[u8]) -> Result<CommandRecord, CommandBufferErr
     })
 }
 
-fn decode_play_audio(payload: &[u8]) -> Result<CommandRecord, CommandBufferError> {
+fn read_u32(slice: &[u8]) -> u32 {
+    let mut arr = [0u8; 4];
+    arr.copy_from_slice(slice);
+    u32::from_le_bytes(arr)
+}
+
+fn decode_play_audio(payload: &[u8], bus_id: u16) -> Result<CommandRecord, CommandBufferError> {
     if payload.len() != 44 {
         return Err(CommandBufferError::InvalidPayloadLen {
             op: CommandOp::PlayAudio,
@@ -358,11 +433,65 @@ fn decode_play_audio(payload: &[u8]) -> Result<CommandRecord, CommandBufferError
     let entity_id = read_u64(&payload[0..8]);
     let mut hash = [0u8; 32];
     hash.copy_from_slice(&payload[8..40]);
-    let gain = read_f32(&payload[40..44]);
+    let raw_gain = read_f32(&payload[40..44]);
+    let gain = if raw_gain.is_finite() {
+        raw_gain.clamp(0.0, 4.0)
+    } else {
+        0.0
+    };
     Ok(CommandRecord::PlayAudio {
         entity_id,
         clip_hash: AssetHash::from_bytes(hash),
         gain,
+        bus_id,
+    })
+}
+
+fn decode_set_bus_gain(payload: &[u8]) -> Result<CommandRecord, CommandBufferError> {
+    if payload.len() != 12 {
+        return Err(CommandBufferError::InvalidPayloadLen {
+            op: CommandOp::SetBusGain,
+            len: payload.len(),
+        });
+    }
+    let bus_id = read_u32(&payload[0..4]);
+    let raw_db = read_f32(&payload[4..8]);
+    let gain_db = if raw_db.is_finite() {
+        raw_db.clamp(-96.0, 12.0)
+    } else {
+        -96.0
+    };
+    let ramp_ms = read_u32(&payload[8..12]).min(60_000);
+    Ok(CommandRecord::SetBusGain {
+        bus_id,
+        gain_db,
+        ramp_ms,
+    })
+}
+
+fn decode_trigger_bus_duck(payload: &[u8]) -> Result<CommandRecord, CommandBufferError> {
+    if payload.len() != 20 {
+        return Err(CommandBufferError::InvalidPayloadLen {
+            op: CommandOp::TriggerBusDuck,
+            len: payload.len(),
+        });
+    }
+    let target_bus_id = read_u32(&payload[0..4]);
+    let raw_duck = read_f32(&payload[4..8]);
+    let duck_db = if raw_duck.is_finite() {
+        raw_duck.clamp(-48.0, 0.0)
+    } else {
+        0.0
+    };
+    let attack_ms = read_u32(&payload[8..12]).min(10_000);
+    let hold_ms = read_u32(&payload[12..16]).min(60_000);
+    let release_ms = read_u32(&payload[16..20]).min(30_000);
+    Ok(CommandRecord::TriggerBusDuck {
+        target_bus_id,
+        duck_db,
+        attack_ms,
+        hold_ms,
+        release_ms,
     })
 }
 
@@ -412,6 +541,46 @@ mod tests {
             CommandRecord::SetUiZOrder {
                 node_id: 7,
                 clamped_z_order: MAX_GUEST_UI_Z_ORDER
+            }
+        );
+    }
+
+    #[test]
+    fn command_buffer_audio_playback_bus_gain_and_ducking_roundtrip() {
+        let clip = AssetHash::hash_bytes(b"thruster-loop.flac");
+        let mut enc = CommandBufferEncoder::with_capacity(128);
+        enc.push_play_audio_on_bus(42, clip, 0.85, 1);
+        enc.push_set_bus_gain(2, -6.0, 250);
+        enc.push_trigger_bus_duck(2, -12.0, 20, 400, 300);
+
+        let bytes = enc.finish();
+        let records = CommandBufferDecoder::decode_all(&bytes).unwrap();
+        assert_eq!(records.len(), 3);
+        assert_eq!(
+            records[0],
+            CommandRecord::PlayAudio {
+                entity_id: 42,
+                clip_hash: clip,
+                gain: 0.85,
+                bus_id: 1,
+            }
+        );
+        assert_eq!(
+            records[1],
+            CommandRecord::SetBusGain {
+                bus_id: 2,
+                gain_db: -6.0,
+                ramp_ms: 250,
+            }
+        );
+        assert_eq!(
+            records[2],
+            CommandRecord::TriggerBusDuck {
+                target_bus_id: 2,
+                duck_db: -12.0,
+                attack_ms: 20,
+                hold_ms: 400,
+                release_ms: 300,
             }
         );
     }

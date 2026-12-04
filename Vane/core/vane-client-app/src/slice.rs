@@ -14,6 +14,7 @@ use lightyear::link::Linked;
 use lightyear::prelude::client::{ClientPlugins, RawClient};
 use lightyear::prelude::server::{RawServer, ServerPlugins};
 use tracing::info;
+use vane_audio::VaneAudioPlugin;
 use vane_branding::tokens::{ACCENT_HOVER, ACCENT_PRIMARY, BG_CANVAS, BG_SURFACE, TEXT_PRIMARY};
 use vane_net::{
     IrohClientLink, IrohEndpointConfig, IrohLightyearPlugin, IrohServerEndpoint, VaneAction,
@@ -118,7 +119,11 @@ pub fn run_vane_client(config: VaneClientConfig) -> anyhow::Result<()> {
     let mut app = App::new();
 
     if config.headless {
-        app.add_plugins((MinimalPlugins, bevy::state::app::StatesPlugin));
+        app.add_plugins((
+            MinimalPlugins,
+            bevy::asset::AssetPlugin::default(),
+            bevy::state::app::StatesPlugin,
+        ));
     } else {
         app.insert_resource(ClearColor(rgb8_to_srgb(BG_CANVAS)));
         app.add_plugins(
@@ -147,6 +152,9 @@ pub fn run_vane_client(config: VaneClientConfig) -> anyhow::Result<()> {
             IrohLightyearPlugin,
             VanePhysicsPlugin {
                 config: VanePhysicsConfig::default(),
+            },
+            VaneAudioPlugin {
+                headless: config.headless,
             },
             crate::watchdog::VaneWatchdogPlugin,
         ));
