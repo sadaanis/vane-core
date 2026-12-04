@@ -35,6 +35,8 @@ fn main() {
     let src = find_phonon_lib(build_dir, lib_name);
     if let Some(src_path) = src {
         let dest = profile_dir.join(lib_name);
+        println!("cargo::rerun-if-changed={}", src_path.display());
+        println!("cargo::rerun-if-changed={}", dest.display());
         let needs_copy = match (fs::metadata(&src_path), fs::metadata(&dest)) {
             (Ok(s), Ok(d)) => s.len() != d.len(),
             (Ok(_), Err(_)) => true,
@@ -43,6 +45,10 @@ fn main() {
         if needs_copy {
             let _ = fs::copy(&src_path, &dest);
         }
+    } else {
+        // `audionimbus-sys` may still be downloading/extracting in parallel on a cold build;
+        // force a rerun on the next build invocation so `phonon.dll` / `libphonon.so` is staged.
+        println!("cargo::rerun-if-changed=RERUN_FOR_PHONON");
     }
 }
 
