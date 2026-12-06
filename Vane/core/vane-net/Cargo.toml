@@ -31,6 +31,8 @@ vane-protocol.workspace = true
 vane-traits.workspace = true
 
 [dev-dependencies]
+vane-planet.workspace = true
+vane-shader-guard.workspace = true
 vane-wasm-host.workspace = true
 wat = "1.264"
 

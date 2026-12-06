@@ -22,6 +22,7 @@ serde_json.workspace = true
 thiserror.workspace = true
 tracing.workspace = true
 vane-physics.workspace = true
+vane-planet.workspace = true
 vane-protocol.workspace = true
 vane-sandbox.workspace = true
 vane-stream.workspace = true

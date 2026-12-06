@@ -10,6 +10,7 @@ pub mod blocklist;
 pub mod chat_moderation;
 pub mod heartbeat;
 pub mod host_callbacks;
+pub mod planet_runtime;
 pub mod storage;
 pub mod supervisor;
 
@@ -30,6 +31,7 @@ pub use heartbeat::{
     DEFAULT_HEARTBEAT_INTERVAL, HeartbeatConfig, OFFICIAL_CONTROL_PLANE_URL, ServerHeartbeatClient,
 };
 pub use host_callbacks::ServerHostCallbacks;
+pub use planet_runtime::PlanetaryServerRuntime;
 pub use storage::{RedbWorldStore, StorageError, StorageQuotaConfig, StoredRecord};
 pub use supervisor::{ServerSupervisor, SupervisorConfig};
 

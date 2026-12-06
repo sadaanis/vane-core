@@ -170,6 +170,7 @@ pub fn run_vane_client(config: VaneClientConfig) -> anyhow::Result<()> {
                 headless: config.headless,
                 startup_deep_link: config.startup_deep_link.clone(),
             },
+            crate::voidbreaker_sector::VanePlanetSectorPlugin,
             crate::watchdog::VaneWatchdogPlugin,
         ));
 

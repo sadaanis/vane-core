@@ -7,6 +7,7 @@
 
 pub mod big_space_bridge;
 pub mod bubbles;
+pub mod constraints;
 pub mod queries;
 pub mod rebase;
 pub mod rollback;
@@ -27,6 +28,7 @@ pub use bubbles::{
     BubbleId, BubbleRayHit, BubbleTransferReceipt, PhysicsBubble, PhysicsBubbleConfig,
     PhysicsBubbleKind, PhysicsBubbleRegistry,
 };
+pub use constraints::{BreakableConstraintSpec, BrokenConstraintEvent};
 pub use oxijolt::BodyId;
 pub use queries::{VaneContactEvent, VaneContactKind, VaneOverlapHit, VaneRayHit};
 pub use rebase::RebaseResult;
@@ -49,6 +51,9 @@ pub enum PhysicsError {
     /// Requested logical entity ID is not registered in the physics world.
     #[error("unknown physics entity id {0}")]
     UnknownEntity(u64),
+    /// Requested constraint ID is not registered in the physics world.
+    #[error("unknown physics constraint id {0}")]
+    UnknownConstraint(u64),
     /// Requested rollback tick snapshot is not present in the ring buffer.
     #[error("missing physics rollback snapshot for tick {0}")]
     MissingRollbackTick(u32),

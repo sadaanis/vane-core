@@ -6,6 +6,7 @@ use bevy::prelude::Resource;
 use glam::{DVec3, Quat, Vec3};
 use oxijolt::prelude::*;
 
+use crate::constraints::BreakableConstraintRecord;
 use crate::queries::{VaneContactEvent, VaneContactKind};
 use crate::{
     PhysicsError, VaneBodyKind, VaneCollider, VanePhysicsBody, VanePhysicsConfig, VaneTransform,
@@ -19,6 +20,7 @@ pub struct VanePhysicsWorld {
     pub(crate) inner: PhysicsWorld,
     pub(crate) entity_to_body: BTreeMap<u64, BodyId>,
     pub(crate) body_to_entity: BTreeMap<BodyId, u64>,
+    pub(crate) constraints: BTreeMap<u64, BreakableConstraintRecord>,
     pub(crate) origin_offset: DVec3,
     pub(crate) last_contacts: Vec<VaneContactEvent>,
 }
@@ -41,6 +43,7 @@ impl VanePhysicsWorld {
             inner,
             entity_to_body: BTreeMap::new(),
             body_to_entity: BTreeMap::new(),
+            constraints: BTreeMap::new(),
             origin_offset: DVec3::ZERO,
             last_contacts: Vec::new(),
         })
@@ -61,6 +64,30 @@ impl VanePhysicsWorld {
         transform: &VaneTransform,
         velocity: &VaneVelocity,
     ) -> Result<BodyId, PhysicsError> {
+        self.spawn_body_inner(spec, transform, velocity, None)
+    }
+
+    /// Registers and spawns a dynamic or static rigid body with an explicit mass override (kg).
+    ///
+    /// # Errors
+    /// Returns [`PhysicsError::Oxijolt`] if shape or body creation fails.
+    pub fn spawn_body_with_mass(
+        &mut self,
+        spec: &VanePhysicsBody,
+        transform: &VaneTransform,
+        velocity: &VaneVelocity,
+        mass_kg: f32,
+    ) -> Result<BodyId, PhysicsError> {
+        self.spawn_body_inner(spec, transform, velocity, Some(mass_kg))
+    }
+
+    fn spawn_body_inner(
+        &mut self,
+        spec: &VanePhysicsBody,
+        transform: &VaneTransform,
+        velocity: &VaneVelocity,
+        mass_kg: Option<f32>,
+    ) -> Result<BodyId, PhysicsError> {
         if let Some(existing) = self.entity_to_body.get(&spec.logical_id).copied() {
             return Ok(existing);
         }
@@ -70,7 +97,10 @@ impl VanePhysicsWorld {
         let mut settings = match spec.kind {
             VaneBodyKind::Static => BodySettings::new_static(),
             VaneBodyKind::Kinematic => BodySettings::new_kinematic(),
-            VaneBodyKind::Dynamic => BodySettings::new_dynamic(),
+            VaneBodyKind::Dynamic => match mass_kg {
+                Some(m) => BodySettings::new_dynamic().mass(m),
+                None => BodySettings::new_dynamic(),
+            },
         }
         .position(local_pos.into())
         .rotation(transform.rotation.into())
@@ -92,6 +122,41 @@ impl VanePhysicsWorld {
             .map_err(oxijolt::error::Error::from)?;
         self.entity_to_body.insert(spec.logical_id, body_id);
         self.body_to_entity.insert(body_id, spec.logical_id);
+        Ok(body_id)
+    }
+
+    /// Registers and spawns a static indexed triangle-mesh collider (e.g. 4 km planetary terrain
+    /// patch) anchored at global `origin`.
+    ///
+    /// # Errors
+    /// Returns [`PhysicsError::Oxijolt`] if `oxijolt` rejects the triangle mesh or body creation.
+    pub fn spawn_static_trimesh(
+        &mut self,
+        logical_id: u64,
+        origin: DVec3,
+        vertices: &[Vec3],
+        triangles: &[[u32; 3]],
+        friction: f32,
+        restitution: f32,
+    ) -> Result<BodyId, PhysicsError> {
+        if let Some(existing) = self.entity_to_body.get(&logical_id).copied() {
+            return Ok(existing);
+        }
+        let jolt_verts: Vec<oxijolt::Vec3> = vertices.iter().map(|v| (*v).into()).collect();
+        let (shape, _dropped) =
+            Shape::new_mesh(&jolt_verts, triangles).map_err(oxijolt::error::Error::from)?;
+        let local_pos = origin - self.origin_offset;
+        let settings = BodySettings::new_static()
+            .position(local_pos.into())
+            .rotation(Quat::IDENTITY.into())
+            .friction(friction)
+            .restitution(restitution);
+        let body_id = self
+            .inner
+            .create_body(&shape, &settings)
+            .map_err(oxijolt::error::Error::from)?;
+        self.entity_to_body.insert(logical_id, body_id);
+        self.body_to_entity.insert(body_id, logical_id);
         Ok(body_id)
     }
 
@@ -117,6 +182,21 @@ impl VanePhysicsWorld {
     /// Looks up the deterministic logical entity ID for an `oxijolt` [`BodyId`].
     pub fn logical_id(&self, body_id: BodyId) -> Option<u64> {
         self.body_to_entity.get(&body_id).copied()
+    }
+
+    /// Returns the dynamic body mass in kilograms, or `None` for static/kinematic bodies.
+    ///
+    /// # Errors
+    /// Returns [`PhysicsError::UnknownEntity`] or [`PhysicsError::Oxijolt`].
+    pub fn body_mass(&self, logical_id: u64) -> Result<Option<f32>, PhysicsError> {
+        let body_id = self
+            .body_id(logical_id)
+            .ok_or(PhysicsError::UnknownEntity(logical_id))?;
+        let body = self
+            .inner
+            .body(body_id)
+            .map_err(oxijolt::error::Error::from)?;
+        Ok(body.mass())
     }
 
     /// Applies an instantaneous linear impulse (`N*s`) to a dynamic body and wakes it.
@@ -157,6 +237,58 @@ impl VanePhysicsWorld {
         body.add_angular_impulse(angular_impulse.into())
             .map_err(oxijolt::error::Error::from)?;
         Ok(())
+    }
+
+    /// Applies an instantaneous linear impulse (`N*s`) at a global world-space `world_position`
+    /// (producing both linear impulse and lever-arm torque `(world_position - com) x impulse`).
+    ///
+    /// # Errors
+    /// Returns [`PhysicsError::UnknownEntity`] or [`PhysicsError::Oxijolt`].
+    pub fn add_impulse_at_position(
+        &mut self,
+        logical_id: u64,
+        impulse: Vec3,
+        world_position: DVec3,
+    ) -> Result<(), PhysicsError> {
+        let body_id = self
+            .body_id(logical_id)
+            .ok_or(PhysicsError::UnknownEntity(logical_id))?;
+        let local_point = world_position - self.origin_offset;
+        let mut body = self
+            .inner
+            .body_mut(body_id)
+            .map_err(oxijolt::error::Error::from)?;
+        body.activate();
+        body.add_impulse_at_point(impulse.into(), local_point.into())
+            .map_err(oxijolt::error::Error::from)?;
+        Ok(())
+    }
+
+    /// Applies a continuous force (`N`) integrated over `dt_secs` via deterministic impulse.
+    ///
+    /// # Errors
+    /// Returns [`PhysicsError::UnknownEntity`] or [`PhysicsError::Oxijolt`].
+    pub fn add_force(
+        &mut self,
+        logical_id: u64,
+        force: Vec3,
+        dt_secs: f32,
+    ) -> Result<(), PhysicsError> {
+        self.add_impulse(logical_id, force * dt_secs)
+    }
+
+    /// Applies a continuous force (`N`) at global `world_position` integrated over `dt_secs`.
+    ///
+    /// # Errors
+    /// Returns [`PhysicsError::UnknownEntity`] or [`PhysicsError::Oxijolt`].
+    pub fn add_force_at_position(
+        &mut self,
+        logical_id: u64,
+        force: Vec3,
+        world_position: DVec3,
+        dt_secs: f32,
+    ) -> Result<(), PhysicsError> {
+        self.add_impulse_at_position(logical_id, force * dt_secs, world_position)
     }
 
     /// Directly sets a body's linear and angular velocities (e.g. during authoritative correction).

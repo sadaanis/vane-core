@@ -7,6 +7,7 @@ members = [
     "Vane/core/vane-wasm-host",
     "Vane/core/vane-sandbox",
     "Vane/core/vane-physics",
+    "Vane/core/vane-planet",
     "Vane/core/vane-net",
     "Vane/core/vane-stream",
     "Vane/core/vane-lod",
@@ -30,7 +31,7 @@ exclude = [
 ]
 
 [workspace.package]
-version = "0.2.0-alpha.6"
+version = "0.3.0-alpha.2"
 edition = "2024"
 rust-version = "1.97.1"
 license = "AGPL-3.0-or-later"
@@ -45,6 +46,7 @@ vane-traits = { path = "Vane/core/vane-traits" }
 vane-wasm-host = { path = "Vane/core/vane-wasm-host" }
 vane-sandbox = { path = "Vane/core/vane-sandbox" }
 vane-physics = { path = "Vane/core/vane-physics" }
+vane-planet = { path = "Vane/core/vane-planet" }
 vane-net = { path = "Vane/core/vane-net" }
 vane-stream = { path = "Vane/core/vane-stream" }
 vane-lod = { path = "Vane/core/vane-lod" }
@@ -65,6 +67,7 @@ bevy_seedling = { version = "0.9.0", default-features = false, features = ["cpal
 big_space = { version = "0.14.0-rc.0", default-features = false, features = ["std", "i64"] }
 biscuit-auth = "7.0.0-alpha.4"
 blake3 = "1.8"
+bytemuck = { version = "1.25", features = ["derive"] }
 bytes = "1.12"
 ciborium = "0.2"
 claxon = "0.4.3"
@@ -106,6 +109,7 @@ tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
 wasmtime = { version = "51.0.1", default-features = false, features = ["component-model", "cranelift", "runtime", "std"] }
 wasmtime-wasi = "51.0.1"
 wesl = "0.6.0"
+wgpu = "30.0.2"
 ziyuan-sandbox-windows = "1.49.0"
 zstd = "0.14.5"
 

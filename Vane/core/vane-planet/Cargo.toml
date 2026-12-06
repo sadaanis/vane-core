@@ -1,0 +1,25 @@
+[package]
+name = "vane-planet"
+description = "Procedural 6-face Cube-Sphere Quadtree LOD planets, WGSL compute height/biome synthesis, on-demand 4 km oxijolt physics patches, and radial gravity/atmosphere zones for Project Vane."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[dependencies]
+bevy = { workspace = true, features = ["std", "multi_threaded"] }
+bytemuck.workspace = true
+glam.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+vane-physics.workspace = true
+vane-shader-guard.workspace = true
+wgpu.workspace = true
+
+[lints]
+workspace = true

@@ -15,6 +15,7 @@ pub mod quarantine_modal;
 pub mod server_browser;
 pub mod settings;
 pub mod slice;
+pub mod voidbreaker_sector;
 pub mod watchdog;
 
 pub use cache_manager::{CacheManagerState, CachedWorldItem};
@@ -33,4 +34,5 @@ pub use quarantine_modal::QuarantineModalState;
 pub use server_browser::{ServerBrowserEntry, ServerTransportPath, StreamSourceBadge};
 pub use settings::{ClientSettingsState, GiTierPreset, SettingsCategory};
 pub use slice::{VaneClientConfig, parse_client_cli_args, run_vane_client};
+pub use voidbreaker_sector::{VanePlanetSectorPlugin, VoidbreakerSectorState};
 pub use watchdog::{DegradationTier, PerformanceWatchdog, VaneWatchdogPlugin, WatchdogConfig};
