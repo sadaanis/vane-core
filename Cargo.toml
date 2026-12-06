@@ -103,8 +103,8 @@ thiserror = "2.0"
 tokio = { version = "1.54", features = ["rt-multi-thread", "sync", "time", "macros"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
-wasmtime = { version = "51.0.0", default-features = false, features = ["component-model", "cranelift", "runtime", "std"] }
-wasmtime-wasi = "51.0.0"
+wasmtime = { version = "51.0.1", default-features = false, features = ["component-model", "cranelift", "runtime", "std"] }
+wasmtime-wasi = "51.0.1"
 wesl = "0.6.0"
 ziyuan-sandbox-windows = "1.49.0"
 zstd = "0.14.5"
