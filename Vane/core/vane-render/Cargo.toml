@@ -1,0 +1,30 @@
+[package]
+name = "vane-render"
+description = "True linear HDR Rec.2020/DisplayP3 color pipeline, wgpu 30 HDR swapchain negotiation, AgX/PQ/HLG output encoding, .cube 3D LUT parser, WGSL compute Scopes, and 3-tier GI ladder for Project Vane."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[dependencies]
+bevy = { workspace = true, features = [
+    "3d",
+    "bevy_color",
+    "bevy_render",
+    "multi_threaded",
+] }
+bytemuck.workspace = true
+glam.workspace = true
+half = "2.7"
+serde.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+vane-shader-guard.workspace = true
+wgpu.workspace = true
+
+[lints]
+workspace = true

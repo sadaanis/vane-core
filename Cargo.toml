@@ -9,6 +9,8 @@ members = [
     "Vane/core/vane-physics",
     "Vane/core/vane-planet",
     "Vane/core/vane-gameplay-kit",
+    "Vane/core/vane-render",
+    "Vane/core/vane-volumetrics",
     "Vane/core/vane-net",
     "Vane/core/vane-stream",
     "Vane/core/vane-lod",
@@ -49,6 +51,8 @@ vane-sandbox = { path = "Vane/core/vane-sandbox" }
 vane-physics = { path = "Vane/core/vane-physics" }
 vane-planet = { path = "Vane/core/vane-planet" }
 vane-gameplay-kit = { path = "Vane/core/vane-gameplay-kit" }
+vane-render = { path = "Vane/core/vane-render" }
+vane-volumetrics = { path = "Vane/core/vane-volumetrics" }
 vane-net = { path = "Vane/core/vane-net" }
 vane-stream = { path = "Vane/core/vane-stream" }
 vane-lod = { path = "Vane/core/vane-lod" }

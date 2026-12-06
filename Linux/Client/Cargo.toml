@@ -19,6 +19,8 @@ tracing.workspace = true
 tracing-subscriber.workspace = true
 vane-branding.workspace = true
 vane-client-app.workspace = true
+vane-render.workspace = true
+wgpu.workspace = true
 
 [target.'cfg(target_os = "linux")'.dependencies]
 vane-sandbox.workspace = true

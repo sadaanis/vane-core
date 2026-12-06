@@ -3,6 +3,8 @@
 //! Targets 100% native Linux execution (Vulkan + Wayland/X11 + `landlock` / `seccompiler`
 //! worker isolation). Never targets Wine or Proton compatibility layers.
 
+mod hdr_linux;
+
 use tracing::info;
 
 fn main() -> anyhow::Result<()> {
@@ -24,11 +26,16 @@ fn main() -> anyhow::Result<()> {
         .try_init()
         .map_err(|err| anyhow::anyhow!("failed to initialize tracing subscriber: {err}"))?;
 
+    let hdr_probe = hdr_linux::probe_linux_hdr_display(true);
     info!(
         platform = vane_branding::PLATFORM_NAME,
         origin = vane_branding::CANONICAL_ORIGIN,
         target = "linux-native",
         sandbox = "memfd+landlock+seccompiler-tsync",
+        hdr_mode = hdr_linux::format_hdr_summary(&hdr_probe),
+        hdr_wsi = hdr_probe.hdr_wsi_requested,
+        wayland = hdr_probe.wayland_session,
+        gpu = hdr_probe.gpu_adapter_name.as_deref().unwrap_or("none"),
         version = env!("CARGO_PKG_VERSION"),
         "Vane Client (Linux Native) initialized"
     );

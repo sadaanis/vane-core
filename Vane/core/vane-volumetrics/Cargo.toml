@@ -1,0 +1,33 @@
+[package]
+name = "vane-volumetrics"
+description = "Planetary atmosphere binding, Bevy #26670 volumetric fog Beer-Lambert fix, temporal raymarched clouds (planar + spherical shell), and HDR froxel blackbody fire/smoke carving for Project Vane."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[dependencies]
+bevy = { workspace = true, features = [
+    "3d",
+    "bevy_pbr",
+    "bevy_render",
+    "multi_threaded",
+] }
+bytemuck.workspace = true
+glam.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+vane-planet.workspace = true
+vane-shader-guard.workspace = true
+wgpu.workspace = true
+
+[dev-dependencies]
+vane-physics.workspace = true
+
+[lints]
+workspace = true

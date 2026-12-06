@@ -49,8 +49,10 @@ vane-net.workspace = true
 vane-physics.workspace = true
 vane-planet.workspace = true
 vane-protocol.workspace = true
+vane-render.workspace = true
 vane-shader-guard.workspace = true
 vane-ui-theme.workspace = true
+vane-volumetrics.workspace = true
 
 [dev-dependencies]
 tempfile = "3"

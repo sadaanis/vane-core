@@ -12396,8 +12396,10 @@ dependencies = [
  "vane-physics",
  "vane-planet",
  "vane-protocol",
+ "vane-render",
  "vane-shader-guard",
  "vane-ui-theme",
+ "vane-volumetrics",
 ]
 
 [[package]]
@@ -12409,7 +12411,9 @@ dependencies = [
  "tracing-subscriber",
  "vane-branding",
  "vane-client-app",
+ "vane-render",
  "vane-sandbox",
+ "wgpu",
 ]
 
 [[package]]
@@ -12421,7 +12425,9 @@ dependencies = [
  "tracing-subscriber",
  "vane-branding",
  "vane-client-app",
+ "vane-render",
  "vane-sandbox",
+ "wgpu",
 ]
 
 [[package]]
@@ -12534,6 +12540,22 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror 2.0.21",
+]
+
+[[package]]
+name = "vane-render"
+version = "0.3.0-alpha.2"
+dependencies = [
+ "bevy",
+ "bytemuck",
+ "glam 0.33.12",
+ "half",
+ "serde",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "vane-shader-guard",
+ "wgpu",
 ]
 
 [[package]]
@@ -12682,6 +12704,23 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "vane-branding",
+]
+
+[[package]]
+name = "vane-volumetrics"
+version = "0.3.0-alpha.2"
+dependencies = [
+ "bevy",
+ "bytemuck",
+ "glam 0.33.12",
+ "serde",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "vane-physics",
+ "vane-planet",
+ "vane-shader-guard",
+ "wgpu",
 ]
 
 [[package]]

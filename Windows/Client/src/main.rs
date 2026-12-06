@@ -3,6 +3,8 @@
 //! Targets native Windows execution (DX12/Vulkan swapchain, Windows HDR headroom hooks,
 //! `StrictLpac` `AppContainer` worker isolation, Velopack delta updates).
 
+mod hdr_windows;
+
 use tracing::info;
 
 fn main() -> anyhow::Result<()> {
@@ -24,11 +26,14 @@ fn main() -> anyhow::Result<()> {
         .try_init()
         .map_err(|err| anyhow::anyhow!("failed to initialize tracing subscriber: {err}"))?;
 
+    let hdr_probe = hdr_windows::probe_windows_hdr_display(None, false);
     info!(
         platform = vane_branding::PLATFORM_NAME,
         origin = vane_branding::CANONICAL_ORIGIN,
         target = "windows-native",
         sandbox = "strict-lpac+job-object",
+        hdr_mode = hdr_windows::format_windows_hdr_summary(&hdr_probe),
+        gpu = hdr_probe.gpu_adapter_name.as_deref().unwrap_or("none"),
         version = env!("CARGO_PKG_VERSION"),
         "Vane Client (Windows Native) initialized"
     );
