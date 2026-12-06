@@ -73,12 +73,37 @@ impl VanePhysicsWorld {
         origin: DVec3,
         direction_and_length: Vec3,
     ) -> Result<Option<VaneRayHit>, PhysicsError> {
+        self.cast_ray_ignoring(origin, direction_and_length, None)
+    }
+
+    /// Casts a ray from global `origin` along `direction_and_length` (meters), optionally
+    /// ignoring `ignore_logical_id` (e.g. a character controller's own capsule), and returns the
+    /// closest remaining hit.
+    ///
+    /// # Errors
+    /// Returns [`PhysicsError::Oxijolt`] if query parameters are non-finite or out of Jolt limits.
+    pub fn cast_ray_ignoring(
+        &self,
+        origin: DVec3,
+        direction_and_length: Vec3,
+        ignore_logical_id: Option<u64>,
+    ) -> Result<Option<VaneRayHit>, PhysicsError> {
         let local_origin = origin - self.origin_offset;
         let ray = RayCast::new(local_origin.into(), direction_and_length.into());
-        let hit = self
-            .inner
-            .cast_ray(&ray, &QueryFilter::default())
-            .map_err(oxijolt::error::Error::from)?;
+        let ignore_body = ignore_logical_id.and_then(|id| self.body_id(id));
+
+        let hit = if let Some(ignored) = ignore_body {
+            self.inner
+                .cast_ray_all(&ray, &QueryFilter::default())
+                .map_err(oxijolt::error::Error::from)?
+                .into_iter()
+                .find(|h| h.body != ignored)
+        } else {
+            self.inner
+                .cast_ray(&ray, &QueryFilter::default())
+                .map_err(oxijolt::error::Error::from)?
+        };
+
         Ok(hit.map(|h| {
             let point = origin + direction_and_length.as_dvec3() * f64::from(h.fraction);
             VaneRayHit {

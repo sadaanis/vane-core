@@ -15,7 +15,10 @@ pub mod epoch;
 pub mod limits;
 pub mod runtime;
 
-pub use callbacks::{GuestHostCallbacks, NullHostCallbacks, StreamBudgetReading};
+pub use callbacks::{
+    GuestHostCallbacks, NullHostCallbacks, StreamBudgetReading, WitCameraRigMode, WitCasEntry,
+    WitCloudMode, WitLocomotionCmd, WitRayHit, WitUiFlexDirection, WitUiNodeDesc,
+};
 pub use cmd_buffer::{GuestAudioCommand, extract_audio_commands};
 pub use engine::{CompilerTier, VaneWasmEngine};
 pub use limits::{

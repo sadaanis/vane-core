@@ -8,6 +8,7 @@ members = [
     "Vane/core/vane-sandbox",
     "Vane/core/vane-physics",
     "Vane/core/vane-planet",
+    "Vane/core/vane-gameplay-kit",
     "Vane/core/vane-net",
     "Vane/core/vane-stream",
     "Vane/core/vane-lod",
@@ -47,6 +48,7 @@ vane-wasm-host = { path = "Vane/core/vane-wasm-host" }
 vane-sandbox = { path = "Vane/core/vane-sandbox" }
 vane-physics = { path = "Vane/core/vane-physics" }
 vane-planet = { path = "Vane/core/vane-planet" }
+vane-gameplay-kit = { path = "Vane/core/vane-gameplay-kit" }
 vane-net = { path = "Vane/core/vane-net" }
 vane-stream = { path = "Vane/core/vane-stream" }
 vane-lod = { path = "Vane/core/vane-lod" }
@@ -61,12 +63,21 @@ aeronet_io = "0.22.0"
 anyhow = "1.0"
 audioadapter-buffers = "5.2"
 audionimbus = { version = "0.18.0", features = ["auto-install"] }
+base64 = "0.22"
 bevy = { version = "0.20.1", default-features = false }
+bevy_ecs_tilemap = { version = "0.20.0", default-features = false, features = ["render"] }
+bevy_ecs_tiled = { version = "0.16.1", default-features = false, features = ["render", "world", "rapier"] }
 bevy_egui = { version = "0.43.1", default-features = false, features = ["default_fonts", "render", "bevy_ui", "picking", "manage_clipboard"] }
+bevy_rapier2d = { version = "0.37.0", default-features = false, features = ["dim2", "enhanced-determinism"] }
 bevy_seedling = { version = "0.9.0", default-features = false, features = ["cpal", "effects", "flac", "loudness", "profiling", "wav", "ogg", "rand", "reflect", "diagnostics"] }
+bevy-tnua = { version = "0.33.2", default-features = false, features = ["f64"] }
+bevy-tnua-physics-integration-layer = { version = "0.14.2", default-features = false, features = ["f64"] }
+bevy_water = { version = "0.20.0", default-features = false, features = ["depth_prepass"] }
 big_space = { version = "0.14.0-rc.0", default-features = false, features = ["std", "i64"] }
 biscuit-auth = "7.0.0-alpha.4"
 blake3 = "1.8"
+block-mesh = "0.2"
+block-mesh-bgm = "0.2.5"
 bytemuck = { version = "1.25", features = ["derive"] }
 bytes = "1.12"
 ciborium = "0.2"
@@ -90,6 +101,7 @@ lightyear = { version = "0.31.0", default-features = false, features = ["std", "
 lz4_flex = "0.14"
 meshopt-pure = "1.3.0"
 naga = { version = "30.0.2", features = ["wgsl-in"] }
+ndshape = "0.3"
 opus-rs = "0.1.42"
 oxijolt = { version = "1.6.0", default-features = false, features = ["cross-platform-deterministic", "double-precision", "glam033", "prebuilt"] }
 quinn = { version = "0.11.12", default-features = false, features = ["runtime-tokio", "rustls-ring", "platform-verifier"] }

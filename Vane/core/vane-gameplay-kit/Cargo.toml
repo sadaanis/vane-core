@@ -1,0 +1,51 @@
+[package]
+name = "vane-gameplay-kit"
+description = "Universal cross-genre subsystems for Project Vane: Z-clamped Flexbox/diegetic UI, 2D Tiled/Rapier2D bridge, Tnua+oxijolt character controller, deterministic IK, 250 ms combat hitbox rewind, Gerstner water buoyancy, block-mesh-bgm voxel destruction, host camera rigs, and Control Plane client."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[dependencies]
+base64.workspace = true
+bevy = { workspace = true, features = [
+    "3d",
+    "2d",
+    "bevy_asset",
+    "bevy_color",
+    "bevy_core_pipeline",
+    "bevy_pbr",
+    "bevy_render",
+    "bevy_sprite",
+    "bevy_text",
+    "bevy_ui",
+    "multi_threaded",
+] }
+bevy-tnua.workspace = true
+bevy-tnua-physics-integration-layer.workspace = true
+bevy_ecs_tilemap.workspace = true
+bevy_ecs_tiled.workspace = true
+bevy_rapier2d.workspace = true
+bevy_water.workspace = true
+block-mesh.workspace = true
+block-mesh-bgm.workspace = true
+glam.workspace = true
+ndshape.workspace = true
+reqwest = { workspace = true, features = ["json"] }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+vane-physics.workspace = true
+vane-protocol.workspace = true
+vane-wasm-host.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["net", "rt-multi-thread", "macros"] }
+
+[lints]
+workspace = true

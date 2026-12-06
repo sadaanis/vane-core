@@ -7,7 +7,10 @@ all-features = false
 
 [advisories]
 version = 2
-ignore = []
+ignore = [
+    { id = "RUSTSEC-2026-0194", reason = "tiled 0.16.1 (via bevy_ecs_tiled 0.16.1) pins quick-xml ^0.31.0; untrusted .tmx blobs are pre-validated by vane_gameplay_kit::validate_tmx_xml_budget (<= 128 attrs / <= 8 KiB per tag) until upstream tiled upgrades to quick-xml >= 0.41" },
+    { id = "RUSTSEC-2026-0195", reason = "tiled 0.16.1 exclusively uses plain quick_xml::Reader and never NsReader (per RUSTSEC-2026-0195, plain Reader is unaffected)" },
+]
 
 [licenses]
 version = 2

@@ -34,5 +34,8 @@ pub use quarantine_modal::QuarantineModalState;
 pub use server_browser::{ServerBrowserEntry, ServerTransportPath, StreamSourceBadge};
 pub use settings::{ClientSettingsState, GiTierPreset, SettingsCategory};
 pub use slice::{VaneClientConfig, parse_client_cli_args, run_vane_client};
+pub use vane_gameplay_kit::{
+    CombatRewindBuffer, GameplayKitHostCallbacks, GuestUiRegistry, VaneGameplayKitPlugin,
+};
 pub use voidbreaker_sector::{VanePlanetSectorPlugin, VoidbreakerSectorState};
 pub use watchdog::{DegradationTier, PerformanceWatchdog, VaneWatchdogPlugin, WatchdogConfig};

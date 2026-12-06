@@ -34,6 +34,7 @@ pub use host_callbacks::ServerHostCallbacks;
 pub use planet_runtime::PlanetaryServerRuntime;
 pub use storage::{RedbWorldStore, StorageError, StorageQuotaConfig, StoredRecord};
 pub use supervisor::{ServerSupervisor, SupervisorConfig};
+pub use vane_gameplay_kit::{CombatRewindBuffer, PlatformClient};
 
 /// Checks whether the current process was re-executed in OS-jailed Worker mode (`--vane-worker`).
 pub fn is_worker_mode(args: &[String]) -> bool {
