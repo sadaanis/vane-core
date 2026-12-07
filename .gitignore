@@ -1,5 +1,6 @@
 # Build artifacts & compiled caches
 /target/
+/dist/
 **/*.rs.bk
 **/*.cwasm
 **/*.wasm.map

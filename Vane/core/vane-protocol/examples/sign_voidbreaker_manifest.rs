@@ -79,7 +79,7 @@ fn main() {
         schema_version: 1,
         world_id: "019a9f00-7b11-7000-8e42-564f49444252".to_owned(),
         title: "Vane: Voidbreaker Alpha".to_owned(),
-        version: Version::parse("0.3.0-alpha.2").expect("semver"),
+        version: Version::parse("0.4.0-alpha").expect("semver"),
         engine_min_semver: Version::parse("0.3.0-alpha.2").expect("semver"),
         world_seed: 0x564F_4944_4252_4B31,
         mirror_urls: vec!["https://vane.sadaani.com/cas/".to_owned()],

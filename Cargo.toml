@@ -24,6 +24,7 @@ members = [
     "Vane/core/vane-server-app",
     "Vane/core/vane-client-app",
     "Vane/core/vane-studio-app",
+    "Vane/core/vane-stress-harness",
     "Vane/core/vane-mcp",
     "Vane/core/vane-gi-baker",
     "Linux/Client",

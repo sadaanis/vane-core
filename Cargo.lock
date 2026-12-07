@@ -13674,6 +13674,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "vane-stress-harness"
+version = "0.3.0-alpha.2"
+dependencies = [
+ "anyhow",
+ "glam 0.33.12",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tracing",
+ "tracing-subscriber",
+ "vane-physics",
+ "vane-protocol",
+ "vane-stream",
+ "vane-traits",
+ "vane-wasm-host",
+]
+
+[[package]]
 name = "vane-studio-app"
 version = "0.3.0-alpha.2"
 dependencies = [
