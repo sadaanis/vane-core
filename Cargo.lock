@@ -9463,6 +9463,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "oidn"
+version = "2.5.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5c750490adf2813dad251dace8cff2f57b6d67cd2d29e3127ba9e9bd13b46e32"
+dependencies = [
+ "bitflags 2.13.2",
+ "num_enum",
+ "pkg-config",
+]
+
+[[package]]
 name = "once_cell"
 version = "1.21.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -13263,6 +13274,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "vane-gi-baker"
+version = "0.3.0-alpha.2"
+dependencies = [
+ "blake3",
+ "bytemuck",
+ "glam 0.33.12",
+ "ktx2",
+ "obvhs",
+ "oidn",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "uvunwrap",
+ "vane-protocol",
+ "vane-shader-guard",
+ "wgpu",
+]
+
+[[package]]
 name = "vane-lod"
 version = "0.3.0-alpha.2"
 dependencies = [
@@ -13591,6 +13623,7 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "vane-branding",
+ "vane-gi-baker",
  "vane-mcp",
  "vane-studio-app",
 ]
@@ -13603,6 +13636,7 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "vane-branding",
+ "vane-gi-baker",
  "vane-mcp",
  "vane-studio-app",
 ]

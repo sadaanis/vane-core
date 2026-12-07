@@ -1,0 +1,30 @@
+[package]
+name = "vane-gi-baker"
+description = "Studio-only offline GI baker: Tier 1 6-face Reflection Probes + 3D RGB9E5 IrradianceVolume & external KTX2 import, and Tier 2 uvunwrap lightmap atlas + obvhs CWBVH + WGSL compute hemisphere path tracer + Intel OpenImageDenoise 2.5.1 + seam dilation."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[dependencies]
+blake3.workspace = true
+bytemuck.workspace = true
+glam.workspace = true
+ktx2.workspace = true
+obvhs.workspace = true
+oidn.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+uvunwrap.workspace = true
+vane-protocol.workspace = true
+vane-shader-guard.workspace = true
+wgpu.workspace = true
+
+[lints]
+workspace = true

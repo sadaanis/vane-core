@@ -19,6 +19,7 @@ fn main() -> anyhow::Result<()> {
 
     let tools = profilers_linux::probe_linux_studio_tools();
     let mcp_tool_count = vane_mcp::VaneMcpDispatcher::tool_catalog().len();
+    let gi_baker_ready = vane_gi_baker::validate_gi_baker_shaders().is_ok();
     info!(
         studio = vane_branding::STUDIO_OFFICIAL_NAME,
         display = vane_branding::STUDIO_DISPLAY_NAME,
@@ -27,6 +28,7 @@ fn main() -> anyhow::Result<()> {
         wgsl_analyzer = tools.wgsl_analyzer_available,
         blender = tools.blender_available,
         mcp_tools = mcp_tool_count,
+        gi_baker_ready,
         version = env!("CARGO_PKG_VERSION"),
         "Vane VANTAGE (Linux Native) initialized"
     );
