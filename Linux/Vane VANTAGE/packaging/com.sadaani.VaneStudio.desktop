@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Vane VANTAGE
+GenericName=VANTAGE
+Comment=Vane Authoritative Native Transport & Asset Graphics Engine Studio IDE
+Exec=vane-vantage-linux %F
+Terminal=false
+Categories=Development;IDE;Graphics;
+MimeType=x-scheme-handler/vane;
+StartupWMClass=vane-vantage-linux

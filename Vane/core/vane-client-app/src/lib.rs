@@ -49,6 +49,9 @@ pub use vane_terrain::{
     ActiveRagdollHandoff, ActiveRagdollMode, NavmeshTileRegistry, TerrainCell128, TerrainSplatCell,
     VaneTerrainPlugin,
 };
+pub use vane_voice_vrm::{
+    VaneVoiceVrmPlugin, VoiceDatagram, VoiceFrameProcessor, VoicePacketCodec, VrmAvatarBinding,
+};
 pub use vane_volumetrics::{
     ActiveAtmosphereBinding, CloudTopology, FogPatch26670Status, LocalFroxelGrid, VaneCloudsConfig,
     VaneVolumetricsPlugin, VolumetricFogPatch26670Plugin,

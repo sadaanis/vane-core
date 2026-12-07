@@ -54,6 +54,7 @@ vane-render.workspace = true
 vane-shader-guard.workspace = true
 vane-terrain.workspace = true
 vane-ui-theme.workspace = true
+vane-voice-vrm.workspace = true
 vane-volumetrics.workspace = true
 vane-voxel-gi.workspace = true
 

@@ -1,0 +1,22 @@
+app-id: com.sadaani.VaneClient
+runtime: org.freedesktop.Platform
+runtime-version: "24.08"
+sdk: org.freedesktop.Sdk
+command: vane-client-linux
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --socket=pulseaudio
+  - --device=dri
+  - --filesystem=xdg-data/project-vane:create
+modules:
+  - name: vane-client
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 target/release/vane-client-linux /app/bin/vane-client-linux
+      - install -Dm644 Linux/Client/packaging/com.sadaani.VaneClient.desktop /app/share/applications/com.sadaani.VaneClient.desktop
+    sources:
+      - type: dir
+        path: ../../..

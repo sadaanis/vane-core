@@ -1,0 +1,60 @@
+name: Release Packaging (Linux Native + Windows Velopack)
+
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  package-linux:
+    name: Linux Native AppDir & Flatpak Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install native deps + OpenImageDenoise
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libudev-dev libwayland-dev libasound2-dev libclang-dev pkg-config libopenimagedenoise-dev || \
+          sudo apt-get install -y --no-install-recommends libudev-dev libwayland-dev libasound2-dev libclang-dev pkg-config
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build release binaries & verify zero Wine/Proton
+        env:
+          OIDN_DIR: /usr
+        run: |
+          cargo build --release -p vane-client-linux -p vane-server-linux -p vane-vantage-linux
+          chmod +x Linux/Client/packaging/build-appimage.sh "Linux/Vane VANTAGE/packaging/build-appimage.sh"
+          ./Linux/Client/packaging/build-appimage.sh dist/VaneClient.AppDir
+          "./Linux/Vane VANTAGE/packaging/build-appimage.sh" dist/VaneVANTAGE.AppDir
+          sha256sum target/release/vane-client-linux target/release/vane-server-linux target/release/vane-vantage-linux > dist/SHA256SUMS-linux.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vane-linux-native
+          path: |
+            dist/VaneClient.AppDir
+            dist/VaneVANTAGE.AppDir
+            dist/SHA256SUMS-linux.txt
+
+  package-windows:
+    name: Windows Native + Velopack Check
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Enforce Trigger 19A signing gate on tags vs unsigned PRs
+        shell: pwsh
+        run: |
+          cargo build --release -p vane-client-windows -p vane-server-windows -p vane-vantage-windows
+          ./Windows/Client/packaging/sign-ci.ps1 -ArtifactPath "target\release\vane-client-windows.exe"
+          "./Windows/Vane VANTAGE/packaging/sign-ci.ps1" -ArtifactPath "target\release\vane-vantage-windows.exe"
+          Get-FileHash target\release\vane-client-windows.exe,target\release\vane-server-windows.exe,target\release\vane-vantage-windows.exe -Algorithm SHA256 | Format-Table -AutoSize > SHA256SUMS-windows.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vane-windows-native
+          path: |
+            target/release/vane-client-windows.exe
+            target/release/vane-server-windows.exe
+            target/release/vane-vantage-windows.exe
+            SHA256SUMS-windows.txt

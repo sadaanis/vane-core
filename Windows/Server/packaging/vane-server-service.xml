@@ -1,0 +1,11 @@
+<service>
+  <id>VaneDedicatedServer</id>
+  <name>Project Vane Dedicated Server</name>
+  <description>Authoritative 60 Hz WebAssembly game server for Project Vane</description>
+  <executable>vane-server-windows.exe</executable>
+  <arguments>--port 7777 --world C:\ProgramData\Project Vane\Server\world.vane</arguments>
+  <serviceaccount>
+    <username>NT AUTHORITY\NetworkService</username>
+  </serviceaccount>
+  <onfailure action="restart" delay="5 sec" />
+</service>

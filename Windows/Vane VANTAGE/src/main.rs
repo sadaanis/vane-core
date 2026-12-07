@@ -9,6 +9,9 @@ use tracing::info;
 use vane_studio_app::{parse_studio_cli_args, run_vane_studio};
 
 fn main() -> anyhow::Result<()> {
+    #[cfg(target_os = "windows")]
+    velopack::VelopackApp::build().run();
+
     tracing_subscriber::fmt()
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env()

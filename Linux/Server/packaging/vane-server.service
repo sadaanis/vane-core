@@ -1,0 +1,25 @@
+[Unit]
+Description=Project Vane Dedicated Authoritative Wasm Game Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/vane-server-linux --port 7777 --world /var/lib/vane-server/world.vane
+Restart=on-failure
+RestartSec=3
+DynamicUser=yes
+StateDirectory=vane-server
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryDenyWriteExecute=no
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

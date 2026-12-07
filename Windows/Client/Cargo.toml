@@ -24,6 +24,7 @@ wgpu.workspace = true
 
 [target.'cfg(target_os = "windows")'.dependencies]
 vane-sandbox.workspace = true
+velopack.workspace = true
 
 [lints]
 workspace = true

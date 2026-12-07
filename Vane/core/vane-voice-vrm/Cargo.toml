@@ -1,0 +1,34 @@
+[package]
+name = "vane-voice-vrm"
+description = "48 kHz cpal + nnnoiseless RNNoise + pure-Rust Opus-RS spatial proximity voice over unreliable QUIC datagrams and bevy_vrm1 0.11.1 cross-game avatars"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[dependencies]
+bevy = { workspace = true, features = [
+    "bevy_animation",
+    "bevy_asset",
+    "bevy_gltf",
+    "bevy_mesh",
+    "bevy_pbr",
+    "bevy_render",
+    "bevy_shader",
+    "bevy_window",
+] }
+bevy_vrm1.workspace = true
+cpal.workspace = true
+glam.workspace = true
+nnnoiseless.workspace = true
+opus-rs.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+vane-audio.workspace = true
+vane-protocol.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,22 @@
+app-id: com.sadaani.VaneStudio
+runtime: org.freedesktop.Platform
+runtime-version: "24.08"
+sdk: org.freedesktop.Sdk
+command: vane-vantage-linux
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --socket=pulseaudio
+  - --device=dri
+  - --filesystem=home
+modules:
+  - name: vane-vantage
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 target/release/vane-vantage-linux /app/bin/vane-vantage-linux
+      - install -Dm644 "Linux/Vane VANTAGE/packaging/com.sadaani.VaneStudio.desktop" /app/share/applications/com.sadaani.VaneStudio.desktop
+    sources:
+      - type: dir
+        path: ../../..

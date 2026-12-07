@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Project Vane Client
+Comment=Authoritative native WebAssembly gaming runtime
+Exec=vane-client-linux %u
+Terminal=false
+Categories=Game;
+MimeType=x-scheme-handler/vane;
+StartupWMClass=vane-client-linux

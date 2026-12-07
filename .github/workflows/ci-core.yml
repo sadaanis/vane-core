@@ -29,16 +29,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install native Linux graphics, audio & clang dev headers
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libudev-dev libwayland-dev libasound2-dev libclang-dev pkg-config
+      - name: Install native Linux graphics, audio, OIDN & clang dev headers
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libudev-dev libwayland-dev libasound2-dev libclang-dev pkg-config libopenimagedenoise-dev
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
       - uses: Swatinem/rust-cache@v2
-      - run: cargo clippy --workspace --all-targets -- -D warnings
-      - run: cargo test --workspace
-      - run: cargo test -p vane-sandbox --features red-team-probes --test red_team_escape -- --nocapture
-      - run: cargo build --workspace --bins
+      - run: OIDN_DIR=/usr cargo clippy --workspace --all-targets -- -D warnings
+      - run: OIDN_DIR=/usr cargo test --workspace
+      - run: OIDN_DIR=/usr cargo test -p vane-sandbox --features red-team-probes --test red_team_escape -- --nocapture
+      - run: OIDN_DIR=/usr cargo build --workspace --bins
       - run: ./target/debug/vane-client-linux --headless --smoke-frames 30
 
   windows-native:

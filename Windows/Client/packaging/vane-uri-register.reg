@@ -1,0 +1,8 @@
+Windows Registry Editor Version 5.00
+
+[HKEY_CURRENT_USER\Software\Classes\vane]
+@="URL:Project Vane Deep Link"
+"URL Protocol"=""
+
+[HKEY_CURRENT_USER\Software\Classes\vane\shell\open\command]
+@="\"%LocalAppData%\\VaneClient\\current\\vane-client-windows.exe\" \"%1\""

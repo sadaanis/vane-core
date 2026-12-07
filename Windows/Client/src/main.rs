@@ -16,6 +16,7 @@ fn main() -> anyhow::Result<()> {
             vane_sandbox::windows::run_windows_worker_from_args(&args)?;
             return Ok(());
         }
+        velopack::VelopackApp::build().run();
     }
 
     tracing_subscriber::fmt()

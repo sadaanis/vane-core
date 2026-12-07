@@ -22,5 +22,8 @@ vane-gi-baker.workspace = true
 vane-mcp.workspace = true
 vane-studio-app.workspace = true
 
+[target.'cfg(target_os = "windows")'.dependencies]
+velopack.workspace = true
+
 [lints]
 workspace = true
