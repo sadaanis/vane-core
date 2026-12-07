@@ -3,7 +3,10 @@
 //! Displayed as **VANTAGE** (*Vane Authoritative Native Transport & Asset Graphics Engine*);
 //! official product title: **Vane VANTAGE**.
 
+mod profilers_windows;
+
 use tracing::info;
+use vane_studio_app::{parse_studio_cli_args, run_vane_studio};
 
 fn main() -> anyhow::Result<()> {
     tracing_subscriber::fmt()
@@ -14,14 +17,19 @@ fn main() -> anyhow::Result<()> {
         .try_init()
         .map_err(|err| anyhow::anyhow!("failed to initialize tracing subscriber: {err}"))?;
 
+    let tools = profilers_windows::probe_windows_studio_tools();
     info!(
         studio = vane_branding::STUDIO_OFFICIAL_NAME,
         display = vane_branding::STUDIO_DISPLAY_NAME,
-        acronym = vane_branding::STUDIO_ACRONYM,
-        target = "windows-native-studio",
+        pix = tools.pix_available,
+        renderdoc = tools.renderdoc_available,
+        wgsl_analyzer = tools.wgsl_analyzer_available,
+        blender = tools.blender_available,
         version = env!("CARGO_PKG_VERSION"),
         "Vane VANTAGE (Windows Native) initialized"
     );
 
+    let cfg = parse_studio_cli_args(std::env::args());
+    run_vane_studio(&cfg)?;
     Ok(())
 }

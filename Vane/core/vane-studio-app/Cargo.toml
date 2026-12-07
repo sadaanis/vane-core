@@ -1,0 +1,60 @@
+[package]
+name = "vane-studio-app"
+description = "Vane VANTAGE Progressive 5-Zone Studio IDE (bevy_egui 0.43.1 + egui_dock 0.21.1, sub-500ms hot-reload, Material Graph -> WESL, Multiplayer Lab, 4-Step Publish Wizard)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[dependencies]
+bevy = { workspace = true, features = [
+    "3d",
+    "bevy_asset",
+    "bevy_gizmos",
+    "bevy_pbr",
+    "bevy_render",
+    "bevy_text",
+    "bevy_ui",
+    "bevy_window",
+    "multi_threaded",
+] }
+bevy_egui.workspace = true
+blake3.workspace = true
+ed25519-dalek.workspace = true
+egui_dock.workspace = true
+glam.workspace = true
+notify.workspace = true
+semver.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+vane-audio.workspace = true
+vane-branding.workspace = true
+vane-client-app.workspace = true
+vane-gameplay-kit.workspace = true
+vane-net.workspace = true
+vane-physics.workspace = true
+vane-planet.workspace = true
+vane-protocol.workspace = true
+vane-render.workspace = true
+vane-server-app.workspace = true
+vane-shader-guard.workspace = true
+vane-stream.workspace = true
+vane-terrain.workspace = true
+vane-traits.workspace = true
+vane-ui-theme.workspace = true
+vane-volumetrics.workspace = true
+vane-voxel-gi.workspace = true
+vane-wasm-host = { workspace = true, features = ["studio-dev-compiler"] }
+wesl.workspace = true
+
+[dev-dependencies]
+wat.workspace = true
+
+[lints]
+workspace = true
