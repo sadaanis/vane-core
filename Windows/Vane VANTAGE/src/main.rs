@@ -18,6 +18,7 @@ fn main() -> anyhow::Result<()> {
         .map_err(|err| anyhow::anyhow!("failed to initialize tracing subscriber: {err}"))?;
 
     let tools = profilers_windows::probe_windows_studio_tools();
+    let mcp_tool_count = vane_mcp::VaneMcpDispatcher::tool_catalog().len();
     info!(
         studio = vane_branding::STUDIO_OFFICIAL_NAME,
         display = vane_branding::STUDIO_DISPLAY_NAME,
@@ -25,6 +26,7 @@ fn main() -> anyhow::Result<()> {
         renderdoc = tools.renderdoc_available,
         wgsl_analyzer = tools.wgsl_analyzer_available,
         blender = tools.blender_available,
+        mcp_tools = mcp_tool_count,
         version = env!("CARGO_PKG_VERSION"),
         "Vane VANTAGE (Windows Native) initialized"
     );

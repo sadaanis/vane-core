@@ -22,6 +22,7 @@ members = [
     "Vane/core/vane-server-app",
     "Vane/core/vane-client-app",
     "Vane/core/vane-studio-app",
+    "Vane/core/vane-mcp",
     "Linux/Client",
     "Linux/Server",
     "Linux/Vane VANTAGE",
@@ -67,6 +68,7 @@ vane-ui-theme = { path = "Vane/core/vane-ui-theme" }
 vane-server-app = { path = "Vane/core/vane-server-app" }
 vane-client-app = { path = "Vane/core/vane-client-app" }
 vane-studio-app = { path = "Vane/core/vane-studio-app" }
+vane-mcp = { path = "Vane/core/vane-mcp" }
 
 # Phase 1-9 dependencies
 aeronet_io = "0.22.0"
@@ -119,20 +121,24 @@ ndshape = "0.3"
 notify = { version = "9.0.0", default-features = false }
 opus-rs = "0.1.42"
 oxijolt = { version = "1.6.0", default-features = false, features = ["cross-platform-deterministic", "double-precision", "glam033", "prebuilt"] }
+png = "0.18"
 quinn = { version = "0.11.12", default-features = false, features = ["runtime-tokio", "rustls-ring", "platform-verifier"] }
 redb = "5.0.1"
 reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "http2"] }
+rmcp = { version = "3.12.1", default-features = false, features = ["server", "macros", "schemars", "transport-io", "transport-streamable-http-server"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 rustrict = "0.7.39"
+schemars = "1.0"
 seccompiler = "0.5.0"
 semver = { version = "1.0", features = ["serde"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 smallvec = { version = "1.16", features = ["serde"] }
 thiserror = "2.0"
-tokio = { version = "1.54", features = ["rt-multi-thread", "sync", "time", "macros"] }
+tokio = { version = "1.54", features = ["rt-multi-thread", "sync", "time", "macros", "net"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+uvunwrap = "0.3.0"
 wasmtime = { version = "51.0.1", default-features = false, features = ["component-model", "cranelift", "runtime", "std"] }
 wasmtime-wasi = "51.0.1"
 wat = "1"
