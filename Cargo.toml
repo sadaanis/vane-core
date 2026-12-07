@@ -11,6 +11,8 @@ members = [
     "Vane/core/vane-gameplay-kit",
     "Vane/core/vane-render",
     "Vane/core/vane-volumetrics",
+    "Vane/core/vane-terrain",
+    "Vane/core/vane-voxel-gi",
     "Vane/core/vane-net",
     "Vane/core/vane-stream",
     "Vane/core/vane-lod",
@@ -53,6 +55,8 @@ vane-planet = { path = "Vane/core/vane-planet" }
 vane-gameplay-kit = { path = "Vane/core/vane-gameplay-kit" }
 vane-render = { path = "Vane/core/vane-render" }
 vane-volumetrics = { path = "Vane/core/vane-volumetrics" }
+vane-terrain = { path = "Vane/core/vane-terrain" }
+vane-voxel-gi = { path = "Vane/core/vane-voxel-gi" }
 vane-net = { path = "Vane/core/vane-net" }
 vane-stream = { path = "Vane/core/vane-stream" }
 vane-lod = { path = "Vane/core/vane-lod" }
@@ -72,8 +76,11 @@ bevy = { version = "0.20.1", default-features = false }
 bevy_ecs_tilemap = { version = "0.20.0", default-features = false, features = ["render"] }
 bevy_ecs_tiled = { version = "0.16.1", default-features = false, features = ["render", "world", "rapier"] }
 bevy_egui = { version = "0.43.1", default-features = false, features = ["default_fonts", "render", "bevy_ui", "picking", "manage_clipboard"] }
+bevy_hanabi = { version = "0.20.0", default-features = false, features = ["3d"] }
 bevy_rapier2d = { version = "0.37.0", default-features = false, features = ["dim2", "enhanced-determinism"] }
+bevy_rerecast = { version = "0.6.1", default-features = false, features = ["bevy_mesh"] }
 bevy_seedling = { version = "0.9.0", default-features = false, features = ["cpal", "effects", "flac", "loudness", "profiling", "wav", "ogg", "rand", "reflect", "diagnostics"] }
+bevy_skein = { version = "0.7.0", default-features = false }
 bevy-tnua = { version = "0.33.2", default-features = false, features = ["f64"] }
 bevy-tnua-physics-integration-layer = { version = "0.14.2", default-features = false, features = ["f64"] }
 bevy_water = { version = "0.20.0", default-features = false, features = ["depth_prepass"] }

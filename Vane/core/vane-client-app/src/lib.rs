@@ -41,9 +41,17 @@ pub use vane_render::{
     CubeLut3d, GiLadderConfig, GiTier, HdrOutputMode, HdrPipelineState, NegotiatedSwapchain,
     VaneColorGradingConfig, VaneRenderPlugin, negotiate_hdr_swapchain,
 };
+pub use vane_terrain::{
+    ActiveRagdollHandoff, ActiveRagdollMode, NavmeshTileRegistry, TerrainCell128, TerrainSplatCell,
+    VaneTerrainPlugin,
+};
 pub use vane_volumetrics::{
     ActiveAtmosphereBinding, CloudTopology, FogPatch26670Status, LocalFroxelGrid, VaneCloudsConfig,
     VaneVolumetricsPlugin, VolumetricFogPatch26670Plugin,
+};
+pub use vane_voxel_gi::{
+    AnisoMipLevel, GpuAtomicVoxelizer, GpuVoxelConeTracer, StaticVoxelBrickBlob, VaneVoxelGiPlugin,
+    VoxelClipmapCascade, VoxelGiRuntimeState,
 };
 pub use voidbreaker_sector::{VanePlanetSectorPlugin, VoidbreakerSectorState};
 pub use watchdog::{DegradationTier, PerformanceWatchdog, VaneWatchdogPlugin, WatchdogConfig};

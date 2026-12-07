@@ -1,0 +1,36 @@
+[package]
+name = "vane-terrain"
+description = "128 m chunked CDLOD terrain clipmaps, 8-layer triplanar height-blended PBR splatmaps, compute erosion & spline carving, GPU foliage & impostors, Hanabi VFX, keyframe/active-ragdoll sequencer, Rerecast navmesh, and Skein Blender bridge for Project Vane."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[dependencies]
+bevy = { workspace = true, features = [
+    "3d",
+    "bevy_animation",
+    "bevy_asset",
+    "bevy_gltf",
+    "bevy_pbr",
+    "bevy_render",
+    "bevy_scene",
+    "multi_threaded",
+] }
+bevy_hanabi.workspace = true
+bevy_rerecast.workspace = true
+bevy_skein.workspace = true
+bytemuck.workspace = true
+glam.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+vane-physics.workspace = true
+vane-shader-guard.workspace = true
+
+[lints]
+workspace = true

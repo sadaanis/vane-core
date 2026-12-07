@@ -1,0 +1,29 @@
+[package]
+name = "vane-voxel-gi"
+description = "100% geometry-shader-free WGSL compute VoxelGI for Project Vane: Mode A pre-voxelized brick blobs + light injection + 6-direction anisotropic mips, and Mode B dynamic atomic<u32> clipmaps + half-res cone tracing."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[dependencies]
+bevy = { workspace = true, features = [
+    "3d",
+    "bevy_render",
+    "multi_threaded",
+] }
+bytemuck.workspace = true
+glam.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+vane-render.workspace = true
+vane-shader-guard.workspace = true
+wgpu.workspace = true
+
+[lints]
+workspace = true
