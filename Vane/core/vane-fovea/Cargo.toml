@@ -1,0 +1,25 @@
+[package]
+name = "vane-fovea"
+description = "Foveated angular streaming scheduler (3-zone cone + 100-200ms lookahead), quadview foveal inset, visibility-buffer periphery shading, and hardware VRS backend hook"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[dependencies]
+bevy = { workspace = true, features = ["bevy_asset", "bevy_camera"] }
+bytemuck.workspace = true
+glam.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+vane-protocol.workspace = true
+vane-shader-guard.workspace = true
+vane-stream.workspace = true
+vane-traits.workspace = true
+wgpu.workspace = true
+
+[lints]
+workspace = true

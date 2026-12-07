@@ -15,6 +15,7 @@ members = [
     "Vane/core/vane-voxel-gi",
     "Vane/core/vane-net",
     "Vane/core/vane-stream",
+    "Vane/core/vane-fovea",
     "Vane/core/vane-lod",
     "Vane/core/vane-audio",
     "Vane/core/vane-shader-guard",
@@ -62,6 +63,7 @@ vane-terrain = { path = "Vane/core/vane-terrain" }
 vane-voxel-gi = { path = "Vane/core/vane-voxel-gi" }
 vane-net = { path = "Vane/core/vane-net" }
 vane-stream = { path = "Vane/core/vane-stream" }
+vane-fovea = { path = "Vane/core/vane-fovea" }
 vane-lod = { path = "Vane/core/vane-lod" }
 vane-audio = { path = "Vane/core/vane-audio" }
 vane-shader-guard = { path = "Vane/core/vane-shader-guard" }

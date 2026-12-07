@@ -2,7 +2,7 @@
 //! multi-provider failover (`R2 Mirror` -> `Swarm` -> `Host`), BLAKE3 corruption rejection, and
 //! live `vane:game/stream-budget@0.1.0` telemetry.
 
-use std::collections::{BTreeSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 
@@ -232,6 +232,31 @@ impl CompositeAssetProvider {
     }
 }
 
+/// Angular foveated streaming zone assigned by `vane-fovea` (and lookahead predictor).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+pub enum FoveaStreamZone {
+    /// Primary gaze cone (`0°–20°`): receives `>= 70%` of streaming bandwidth under contention.
+    #[default]
+    FovealCore,
+    /// Mid-peripheral cone (`20°–60°`): receives `~25%` of bandwidth.
+    MidPeriphery,
+    /// Outer periphery (`> 60°`): receives `<= 5%` of bandwidth.
+    OuterPeriphery,
+}
+
+/// Telemetry breakdown of a bounded foveated streaming batch (`pump_foveated_batch`).
+#[derive(Debug, Clone, Default)]
+pub struct FoveatedPumpReport {
+    /// Completed and verified assets returned in this batch.
+    pub completed: Vec<CompletedStreamItem>,
+    /// Total bytes delivered for `FovealCore` requests (`0°–20°` + lookahead).
+    pub foveal_bytes: u64,
+    /// Total bytes delivered for `MidPeriphery` requests (`20°–60°`).
+    pub mid_bytes: u64,
+    /// Total bytes delivered for `OuterPeriphery` requests (`> 60°`).
+    pub outer_bytes: u64,
+}
+
 /// Request scheduled inside the 5-queue [`StreamScheduler`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct StreamRequest {
@@ -266,6 +291,7 @@ pub struct StreamScheduler {
     telemetry: Arc<StreamBudgetTelemetry>,
     queues: [VecDeque<StreamRequest>; 5],
     queued_keys: BTreeSet<(AssetHash, Option<(u64, u64)>)>,
+    zone_map: BTreeMap<(AssetHash, Option<(u64, u64)>), FoveaStreamZone>,
 }
 
 impl std::fmt::Debug for StreamScheduler {
@@ -290,6 +316,7 @@ impl StreamScheduler {
             telemetry,
             queues: std::array::from_fn(|_| VecDeque::new()),
             queued_keys: BTreeSet::new(),
+            zone_map: BTreeMap::new(),
         }
     }
 
@@ -308,6 +335,28 @@ impl StreamScheduler {
         let lane = priority_lane(req.priority);
         self.queues[lane].push_back(req);
         self.sync_p0_counter();
+    }
+
+    /// Enqueues an asset request tagged with an explicit [`FoveaStreamZone`] (`FovealCore`,
+    /// `MidPeriphery`, or `OuterPeriphery`).
+    pub fn enqueue_with_zone(&mut self, req: StreamRequest, zone: FoveaStreamZone) {
+        let key = (req.hash, req.range.map(|r| (r.start, r.len)));
+        self.zone_map.insert(key, zone);
+        self.enqueue(req);
+    }
+
+    /// Promotes or reassigns a pending request's [`FoveaStreamZone`] (used when angular lookahead
+    /// predicts an outer object is sweeping into the `0°–20°` foveal cone).
+    pub fn promote_request_zone(
+        &mut self,
+        hash: AssetHash,
+        range: Option<(u64, u64)>,
+        zone: FoveaStreamZone,
+    ) {
+        let key = (hash, range);
+        if self.queued_keys.contains(&key) {
+            self.zone_map.insert(key, zone);
+        }
     }
 
     /// Returns number of pending P0 blocking spawn-critical requests.
@@ -332,63 +381,10 @@ impl StreamScheduler {
         };
         let key = (req.hash, req.range.map(|r| (r.start, r.len)));
         self.queued_keys.remove(&key);
+        self.zone_map.remove(&key);
         self.sync_p0_counter();
 
-        // 1. Always consult local sharded SSD cache first (warm cache rejoin = 0 bytes downloaded!).
-        let cache_key = req.expected_range_hash.unwrap_or(req.hash);
-        if let Ok(Some(cached)) = self.cache.get_blob(cache_key) {
-            self.telemetry.cache_hits.fetch_add(1, Ordering::Relaxed);
-            return Ok(Some(CompletedStreamItem {
-                request: req,
-                bytes: cached,
-                source_label: "Cache",
-                from_cache: true,
-            }));
-        }
-
-        // If requesting a sub-range and the full parent blob is already cached, slice locally!
-        if let Some(range) = req.range
-            && let Ok(Some(full_cached)) = self.cache.get_blob(req.hash)
-        {
-            let start = usize::try_from(range.start).unwrap_or(usize::MAX);
-            let len = usize::try_from(range.len).unwrap_or(usize::MAX);
-            if let Some(slice) = full_cached.get(start..start.saturating_add(len)) {
-                self.telemetry.cache_hits.fetch_add(1, Ordering::Relaxed);
-                return Ok(Some(CompletedStreamItem {
-                    request: req,
-                    bytes: slice.to_vec(),
-                    source_label: "Cache",
-                    from_cache: true,
-                }));
-            }
-        }
-
-        // 2. Cache miss: fetch from ordered provider chain with automatic corruption failover.
-        let (bytes, source_label) = match req.range {
-            Some(range) => self.providers.fetch_range_with_source(
-                req.hash,
-                range,
-                req.priority,
-                req.expected_range_hash,
-            )?,
-            None => self
-                .providers
-                .fetch_blob_with_source(req.hash, req.priority)?,
-        };
-
-        // 3. Persist verified payload into local sharded SSD cache.
-        if req.range.is_none() {
-            let _ = self.cache.put_blob(req.hash, &bytes);
-        } else if let Some(range_hash) = req.expected_range_hash {
-            let _ = self.cache.put_blob(range_hash, &bytes);
-        }
-
-        Ok(Some(CompletedStreamItem {
-            request: req,
-            bytes,
-            source_label,
-            from_cache: false,
-        }))
+        self.execute_request(req).map(Some)
     }
 
     /// Drains all currently queued P0 spawn-critical items synchronously so the client can enter
@@ -404,6 +400,165 @@ impl StreamScheduler {
             }
         }
         Ok(completed)
+    }
+
+    /// Pumps queued assets within `budget_bytes` while enforcing the 3-zone foveated reservation:
+    /// all `P0` spawn-critical requests drain first, and at least `min_foveal_share` (clamped to
+    /// `[0.70, 0.95]`) of remaining bandwidth is reserved for [`FoveaStreamZone::FovealCore`]
+    /// while outer periphery is capped at `<= 5%` whenever higher-importance work is queued.
+    ///
+    /// # Errors
+    /// Returns [`AssetProviderError`] if a cache miss fails across every provider.
+    pub fn pump_foveated_batch(
+        &mut self,
+        budget_bytes: u64,
+        min_foveal_share: f32,
+    ) -> Result<FoveatedPumpReport, AssetProviderError> {
+        let mut report = FoveatedPumpReport::default();
+        let mut spent = 0_u64;
+
+        // 1. P0 spawn-critical items always execute unconditionally.
+        for item in self.drain_p0_blocking()? {
+            let len = u64::try_from(item.bytes.len()).unwrap_or(u64::MAX);
+            spent = spent.saturating_add(len);
+            let zone = self.zone_for_req(&item.request);
+            record_zone_bytes(&mut report, zone, len);
+            report.completed.push(item);
+        }
+
+        let foveal_share = f64::from(min_foveal_share.clamp(0.70, 0.95));
+        #[allow(
+            clippy::cast_precision_loss,
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss
+        )]
+        let outer_cap = ((budget_bytes as f64) * 0.05).floor() as u64;
+        #[allow(
+            clippy::cast_precision_loss,
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss
+        )]
+        let mid_cap = ((budget_bytes as f64) * (0.95 - foveal_share)).ceil() as u64;
+
+        // 2. Drain FovealCore first up to the batch budget, reserving `>= 70%` of budget whenever
+        //    foveal work is pending.
+        while spent < budget_bytes {
+            let next_req = self
+                .pop_next_for_zone(FoveaStreamZone::FovealCore)
+                .or_else(|| {
+                    if report.mid_bytes < mid_cap {
+                        self.pop_next_for_zone(FoveaStreamZone::MidPeriphery)
+                    } else {
+                        None
+                    }
+                })
+                .or_else(|| {
+                    if report.outer_bytes < outer_cap {
+                        self.pop_next_for_zone(FoveaStreamZone::OuterPeriphery)
+                    } else {
+                        None
+                    }
+                });
+            let Some(req) = next_req else {
+                break;
+            };
+            let key = (req.hash, req.range.map(|r| (r.start, r.len)));
+            let zone = self
+                .zone_map
+                .remove(&key)
+                .unwrap_or(FoveaStreamZone::FovealCore);
+            self.queued_keys.remove(&key);
+            self.sync_p0_counter();
+
+            let item = self.execute_request(req)?;
+            let len = u64::try_from(item.bytes.len()).unwrap_or(u64::MAX);
+            spent = spent.saturating_add(len);
+            record_zone_bytes(&mut report, zone, len);
+            report.completed.push(item);
+        }
+
+        Ok(report)
+    }
+
+    fn execute_request(
+        &mut self,
+        req: StreamRequest,
+    ) -> Result<CompletedStreamItem, AssetProviderError> {
+        let cache_key = req.expected_range_hash.unwrap_or(req.hash);
+        if let Ok(Some(cached)) = self.cache.get_blob(cache_key) {
+            self.telemetry.cache_hits.fetch_add(1, Ordering::Relaxed);
+            return Ok(CompletedStreamItem {
+                request: req,
+                bytes: cached,
+                source_label: "Cache",
+                from_cache: true,
+            });
+        }
+
+        if let Some(range) = req.range
+            && let Ok(Some(full_cached)) = self.cache.get_blob(req.hash)
+        {
+            let start = usize::try_from(range.start).unwrap_or(usize::MAX);
+            let len = usize::try_from(range.len).unwrap_or(usize::MAX);
+            if let Some(slice) = full_cached.get(start..start.saturating_add(len)) {
+                self.telemetry.cache_hits.fetch_add(1, Ordering::Relaxed);
+                return Ok(CompletedStreamItem {
+                    request: req,
+                    bytes: slice.to_vec(),
+                    source_label: "Cache",
+                    from_cache: true,
+                });
+            }
+        }
+
+        let (bytes, source_label) = match req.range {
+            Some(range) => self.providers.fetch_range_with_source(
+                req.hash,
+                range,
+                req.priority,
+                req.expected_range_hash,
+            )?,
+            None => self
+                .providers
+                .fetch_blob_with_source(req.hash, req.priority)?,
+        };
+
+        if req.range.is_none() {
+            let _ = self.cache.put_blob(req.hash, &bytes);
+        } else if let Some(range_hash) = req.expected_range_hash {
+            let _ = self.cache.put_blob(range_hash, &bytes);
+        }
+
+        Ok(CompletedStreamItem {
+            request: req,
+            bytes,
+            source_label,
+            from_cache: false,
+        })
+    }
+
+    fn zone_for_req(&self, req: &StreamRequest) -> FoveaStreamZone {
+        let key = (req.hash, req.range.map(|r| (r.start, r.len)));
+        self.zone_map
+            .get(&key)
+            .copied()
+            .unwrap_or(FoveaStreamZone::FovealCore)
+    }
+
+    fn pop_next_for_zone(&mut self, zone: FoveaStreamZone) -> Option<StreamRequest> {
+        for q in &mut self.queues {
+            if let Some(idx) = q.iter().position(|req| {
+                let key = (req.hash, req.range.map(|r| (r.start, r.len)));
+                self.zone_map
+                    .get(&key)
+                    .copied()
+                    .unwrap_or(FoveaStreamZone::FovealCore)
+                    == zone
+            }) {
+                return q.remove(idx);
+            }
+        }
+        None
     }
 
     fn pop_highest_priority(&mut self) -> Option<StreamRequest> {
@@ -430,5 +585,19 @@ const fn priority_lane(priority: StreamingPriority) -> usize {
         StreamingPriority::P2Horizon => 2,
         StreamingPriority::P3Detail => 3,
         StreamingPriority::P4Speculative => 4,
+    }
+}
+
+fn record_zone_bytes(report: &mut FoveatedPumpReport, zone: FoveaStreamZone, bytes: u64) {
+    match zone {
+        FoveaStreamZone::FovealCore => {
+            report.foveal_bytes = report.foveal_bytes.saturating_add(bytes);
+        }
+        FoveaStreamZone::MidPeriphery => {
+            report.mid_bytes = report.mid_bytes.saturating_add(bytes);
+        }
+        FoveaStreamZone::OuterPeriphery => {
+            report.outer_bytes = report.outer_bytes.saturating_add(bytes);
+        }
     }
 }

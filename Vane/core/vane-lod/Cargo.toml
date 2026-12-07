@@ -11,11 +11,14 @@ publish = false
 
 [dependencies]
 bevy = { workspace = true, features = ["bevy_camera"] }
+bytemuck.workspace = true
 glam.workspace = true
 meshopt-pure.workspace = true
 serde.workspace = true
 thiserror.workspace = true
 vane-protocol.workspace = true
+vane-shader-guard.workspace = true
+wgpu.workspace = true
 
 [lints]
 workspace = true

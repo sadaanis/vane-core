@@ -34,6 +34,10 @@ pub use quarantine_modal::QuarantineModalState;
 pub use server_browser::{ServerBrowserEntry, ServerTransportPath, StreamSourceBadge};
 pub use settings::{ClientSettingsState, GiTierPreset, SettingsCategory};
 pub use slice::{VaneClientConfig, parse_client_cli_args, run_vane_client};
+pub use vane_fovea::{
+    AngularConeScheduler, CameraAngularPredictor, FoveaBandwidthBudget, FoveaRuntimeState,
+    FoveaZone, VaneFoveaPlugin, VaneVrsBackend,
+};
 pub use vane_gameplay_kit::{
     CombatRewindBuffer, GameplayKitHostCallbacks, GuestUiRegistry, VaneGameplayKitPlugin,
 };

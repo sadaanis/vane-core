@@ -13205,6 +13205,7 @@ dependencies = [
  "tracing",
  "vane-audio",
  "vane-branding",
+ "vane-fovea",
  "vane-gameplay-kit",
  "vane-net",
  "vane-physics",
@@ -13243,6 +13244,22 @@ dependencies = [
  "vane-client-app",
  "vane-render",
  "vane-sandbox",
+ "wgpu",
+]
+
+[[package]]
+name = "vane-fovea"
+version = "0.3.0-alpha.2"
+dependencies = [
+ "bevy",
+ "bytemuck",
+ "glam 0.33.12",
+ "serde",
+ "thiserror 2.0.21",
+ "vane-protocol",
+ "vane-shader-guard",
+ "vane-stream",
+ "vane-traits",
  "wgpu",
 ]
 
@@ -13299,11 +13316,14 @@ name = "vane-lod"
 version = "0.3.0-alpha.2"
 dependencies = [
  "bevy",
+ "bytemuck",
  "glam 0.33.12",
  "meshopt-pure",
  "serde",
  "thiserror 2.0.21",
  "vane-protocol",
+ "vane-shader-guard",
+ "wgpu",
 ]
 
 [[package]]

@@ -49,8 +49,8 @@ pub use ktx2_seek::{
 };
 pub use qos::{DEFAULT_HOST_BLOB_UPLINK_FRACTION, SwarmPolicy, UplinkQoSBudget};
 pub use scheduler::{
-    CompletedStreamItem, CompositeAssetProvider, StreamBudgetSnapshot, StreamBudgetTelemetry,
-    StreamRequest, StreamScheduler,
+    CompletedStreamItem, CompositeAssetProvider, FoveaStreamZone, FoveatedPumpReport,
+    StreamBudgetSnapshot, StreamBudgetTelemetry, StreamRequest, StreamScheduler,
 };
 pub use staging_ring::{
     DEFAULT_FRAME_UPLOAD_BUDGET_BYTES, FrameUploadBatch, GpuStagingRing, GpuUploadKind,
