@@ -138,6 +138,10 @@ impl ClientShellState {
                 self.active_tab = MainMenuTab::ServerBrowser;
                 self.search_query = address;
             }
+            VaneDeepLink::MarketInstall { pkg_id } => {
+                self.active_tab = MainMenuTab::Library;
+                self.search_query = pkg_id;
+            }
         }
     }
 

@@ -4,6 +4,7 @@
 //! - `vane://join/<EndpointId>[?relay=<url>&world=<blake3_hex>]`
 //! - `vane://world/<blake3_hex>`
 //! - `vane://server/<host_or_endpoint_id>`
+//! - `vane://market/install/<pkg_id>`
 
 use std::collections::BTreeMap;
 
@@ -51,6 +52,11 @@ pub enum VaneDeepLink {
     Server {
         /// Hostname or endpoint identifier.
         address: String,
+    },
+    /// Install a verified `.vanepkg` package from `https://vane.sadaani.com/market`.
+    MarketInstall {
+        /// Marketplace package identifier.
+        pkg_id: String,
     },
 }
 
@@ -116,6 +122,19 @@ impl VaneDeepLink {
                     address: target.to_owned(),
                 })
             }
+            "market" => {
+                if !target.eq_ignore_ascii_case("install") {
+                    return Err(DeepLinkError::UnknownAction(format!("market/{target}")));
+                }
+                let pkg_id = segments
+                    .next()
+                    .map(str::trim)
+                    .filter(|s| is_safe_identifier(s))
+                    .ok_or(DeepLinkError::MissingTarget)?;
+                Ok(Self::MarketInstall {
+                    pkg_id: pkg_id.to_owned(),
+                })
+            }
             other => Err(DeepLinkError::UnknownAction(other.to_owned())),
         }
     }
@@ -172,6 +191,14 @@ mod tests {
         assert_eq!(
             VaneDeepLink::parse(&world_uri).expect("valid world URI"),
             VaneDeepLink::World { world_hash }
+        );
+
+        assert_eq!(
+            VaneDeepLink::parse("vane://market/install/starter-kit-vrm-humanoid")
+                .expect("valid market install URI"),
+            VaneDeepLink::MarketInstall {
+                pkg_id: "starter-kit-vrm-humanoid".to_owned(),
+            }
         );
 
         assert!(matches!(

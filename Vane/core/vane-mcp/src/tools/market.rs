@@ -61,6 +61,34 @@ pub fn market_search_packages(args: &MarketSearchArgs) -> Vec<MarketPackageSumma
         .collect()
 }
 
+/// Descriptor resolved when preparing a one-click `vane://market/install/<pkg_id>` install.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MarketInstallDescriptor {
+    /// Package ID (`starter-kit-vrm-humanoid`, etc.).
+    pub pkg_id: String,
+    /// Native OS deep-link launcher URI (`vane://market/install/<pkg_id>`).
+    pub install_uri: String,
+    /// Marketplace HTTP API fetch endpoint.
+    pub api_install_url: String,
+}
+
+/// Formats canonical `vane://market/install/<pkg_id>` and API install endpoints for a package.
+#[must_use]
+pub fn market_install_package_descriptor(
+    pkg_id: &str,
+    marketplace_base_url: Option<&str>,
+) -> MarketInstallDescriptor {
+    let base = marketplace_base_url
+        .unwrap_or("https://vane.sadaani.com")
+        .trim_end_matches('/');
+    let clean_id = pkg_id.trim();
+    MarketInstallDescriptor {
+        pkg_id: clean_id.to_owned(),
+        install_uri: format!("vane://market/install/{clean_id}"),
+        api_install_url: format!("{base}/api/v1/market/install/{clean_id}"),
+    }
+}
+
 /// Parses and cryptographically verifies a `vane-world.manifest.json` document.
 ///
 /// # Errors
