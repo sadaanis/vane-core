@@ -46,7 +46,7 @@ version = "0.3.0-alpha.2"
 edition = "2024"
 rust-version = "1.97.1"
 license = "AGPL-3.0-or-later"
-repository = "https://github.com/sadaanis/vane-core"
+repository = "https://github.com/sadaanis/Vane"
 homepage = "https://vane.sadaani.com"
 
 [workspace.dependencies]
