@@ -13,12 +13,15 @@ publish = false
 anyhow.workspace = true
 bevy = { workspace = true, features = [
     "3d",
+    "basis-universal",
     "bevy_asset",
     "bevy_color",
     "bevy_core_pipeline",
     "bevy_gizmos",
+    "bevy_gltf",
     "bevy_log",
     "bevy_pbr",
+    "bevy_post_process",
     "bevy_render",
     "bevy_scene",
     "bevy_state",
@@ -27,15 +30,19 @@ bevy = { workspace = true, features = [
     "bevy_window",
     "bevy_winit",
     "default_font",
+    "jpeg",
     "keyboard",
+    "ktx2",
     "mouse",
     "multi_threaded",
     "png",
     "tonemapping_luts",
     "wayland",
     "x11",
+    "zstd_c",
 ] }
 bevy_egui.workspace = true
+bevy_hanabi.workspace = true
 glam.workspace = true
 iroh.workspace = true
 leafwing-input-manager.workspace = true

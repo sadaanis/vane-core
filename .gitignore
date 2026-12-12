@@ -44,3 +44,8 @@ Thumbs.db
 *.swo
 .vscode/*.log
 .idea/
+
+# Local-only material (specs, agent skills, raw logo sources)
+/agent/
+/Logos/
+/*.pdf

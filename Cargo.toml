@@ -79,6 +79,7 @@ vane-gi-baker = { path = "Vane/core/vane-gi-baker" }
 
 # Phase 1-9 dependencies
 aeronet_io = "0.22.0"
+anise = { version = "0.9.6", default-features = false }
 anyhow = "1.0"
 audioadapter-buffers = "5.2"
 audionimbus = { version = "0.18.0", features = ["auto-install"] }

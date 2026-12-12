@@ -2,7 +2,9 @@
 //! terrain evaluation, on-demand 4 km `oxijolt` physics patches, and radial planetary gravity.
 
 pub mod cubesphere;
+pub mod galaxy;
 pub mod gravity;
+pub mod orbital;
 pub mod physics_patch;
 pub mod quadtree_compute;
 
@@ -13,7 +15,15 @@ pub use cubesphere::{
     QuadtreeLodConfig, eval_planet_vertex, eval_surface_height_m, face_uv_to_dir,
     gradient_noise_3d, hash3_u32, scatter_patch_props, select_lod_patches,
 };
+pub use galaxy::{
+    CAMPAIGN_ANCHOR_COUNT, CampaignAnchorId, GalaxyBodyArchetype, GalaxyBodyBlueprint, GalaxyCoord,
+    GalaxySystemBlueprint, SpectralClass, generate_galaxy_system, system_seed_for_index,
+};
 pub use gravity::{PlanetEnvironmentSample, PlanetGravityWell};
+pub use orbital::{
+    AU_METERS, EARTH_MASS_KG, OrbitalElements, OrbitalState, SOLAR_GM_KM3_S2, SOLAR_MASS_KG,
+    SPEED_OF_LIGHT_MPS, compute_hill_soi_m, evaluate_keplerian_orbit, planetary_surface_frame_quat,
+};
 pub use physics_patch::{
     PHYSICS_PATCH_ACTIVATION_ALT_M, PHYSICS_PATCH_SIZE_M, PatchKey, PhysicsPatchConfig,
     PlanetaryPhysicsPatchStreamer, build_tangent_patch_mesh,

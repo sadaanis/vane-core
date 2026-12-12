@@ -10,6 +10,7 @@ homepage.workspace = true
 publish = false
 
 [dependencies]
+anise.workspace = true
 bevy = { workspace = true, features = ["std", "multi_threaded"] }
 bytemuck.workspace = true
 glam.workspace = true

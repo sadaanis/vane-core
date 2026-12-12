@@ -28,10 +28,14 @@ use crate::escape_drawer::{
     EscapeDrawerState, GuestInputGate, GuestUiLayerRegistry, intercept_host_escape_input,
     render_escape_drawer, spawn_host_overlay_camera,
 };
-use crate::join_overlay::{JoinOverlayState, render_join_overlay};
+use crate::join_overlay::{JoinOverlayState, JoinStage, render_join_overlay};
 use crate::quarantine_modal::{QuarantineModalState, render_quarantine_modal};
 use crate::server_browser::{ServerBrowserEntry, default_server_entries, render_server_browser};
 use crate::settings::{ClientSettingsState, render_settings_view};
+use crate::voidbreaker_hud::render_voidbreaker_hud;
+use crate::voidbreaker_play::VoidbreakerArenaState;
+use crate::voidbreaker_sector::VoidbreakerSectorState;
+use crate::voidbreaker_universe::UniverseOrigin;
 
 /// Collapsed Left Nav Rail width in logical pixels (`64 px`).
 pub const NAV_RAIL_COLLAPSED_PX: f32 = 64.0;
@@ -197,10 +201,21 @@ impl Plugin for VaneClientUiPlugin {
             .init_resource::<QuarantineModalState>()
             .add_systems(Startup, spawn_host_overlay_camera)
             .add_systems(PreUpdate, intercept_host_escape_input)
-            .add_systems(Update, (mark_main_menu_interactive, reconcile_host_actions));
+            .add_systems(
+                Update,
+                (
+                    mark_main_menu_interactive,
+                    advance_join_overlay,
+                    reconcile_host_actions,
+                ),
+            );
 
         if !self.headless {
             app.add_plugins(EguiPlugin::default())
+                .insert_resource(bevy_egui::EguiGlobalSettings {
+                    auto_create_primary_context: false,
+                    ..default()
+                })
                 .add_systems(EguiPrimaryContextPass, render_client_ui_shell);
         }
     }
@@ -211,6 +226,30 @@ fn mark_main_menu_interactive(mut shell: ResMut<ClientShellState>) {
         let elapsed_ms = u64::try_from(shell.boot_started_at.elapsed().as_millis()).unwrap_or(0);
         shell.cold_boot_ready_ms = Some(elapsed_ms);
         shell.main_menu_interactive = true;
+    }
+}
+
+fn advance_join_overlay(
+    mut shell: ResMut<ClientShellState>,
+    mut join_overlay: ResMut<JoinOverlayState>,
+    mut sector: Option<ResMut<VoidbreakerSectorState>>,
+) {
+    let Some(started_at) = join_overlay.started_at else {
+        return;
+    };
+    let elapsed_ms = started_at.elapsed().as_millis();
+    if elapsed_ms >= 850 {
+        join_overlay.clear();
+        shell.mode = ClientShellMode::InMatch;
+        if let Some(ref mut sec) = sector {
+            sec.sector_active = true;
+        }
+    } else if elapsed_ms >= 600 {
+        join_overlay.advance(JoinStage::Spawning);
+    } else if elapsed_ms >= 380 {
+        join_overlay.advance(JoinStage::ValidatingShadersAndWasm);
+    } else if elapsed_ms >= 180 {
+        join_overlay.advance(JoinStage::FetchingP0SpawnCell);
     }
 }
 
@@ -246,6 +285,9 @@ fn render_client_ui_shell(
     mut join_overlay: ResMut<JoinOverlayState>,
     mut escape_drawer: ResMut<EscapeDrawerState>,
     mut quarantine_modal: ResMut<QuarantineModalState>,
+    mut arena: Option<ResMut<VoidbreakerArenaState>>,
+    sector: Option<Res<VoidbreakerSectorState>>,
+    mut universe: Option<ResMut<UniverseOrigin>>,
 ) {
     let Ok(ctx) = contexts.ctx_mut() else {
         return;
@@ -390,7 +432,20 @@ fn render_client_ui_shell(
         });
     }
 
-    // 4. Isolated Host Overlays (always strictly above creator UI layers)
+    // 4. Live Voidbreaker Cockpit HUD (during active match when no modal blocks it)
+    if shell.mode == ClientShellMode::InMatch
+        && !escape_drawer.open
+        && quarantine_modal.active_incident.is_none()
+        && let (Some(arena_state), Some(sector_state), Some(universe_state)) = (
+            arena.as_deref_mut(),
+            sector.as_deref(),
+            universe.as_deref_mut(),
+        )
+    {
+        render_voidbreaker_hud(ctx, arena_state, sector_state, universe_state);
+    }
+
+    // 5. Isolated Host Overlays (always strictly above creator UI layers)
     let _ = render_join_overlay(ctx, &mut join_overlay);
     render_escape_drawer(ctx, &mut escape_drawer);
     render_quarantine_modal(ctx, &mut quarantine_modal);

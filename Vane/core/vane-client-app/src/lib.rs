@@ -15,7 +15,11 @@ pub mod quarantine_modal;
 pub mod server_browser;
 pub mod settings;
 pub mod slice;
+pub mod voidbreaker_hud;
+pub mod voidbreaker_planet_lod;
+pub mod voidbreaker_play;
 pub mod voidbreaker_sector;
+pub mod voidbreaker_universe;
 pub mod watchdog;
 
 pub use cache_manager::{CacheManagerState, CachedWorldItem};
@@ -60,5 +64,9 @@ pub use vane_voxel_gi::{
     AnisoMipLevel, GpuAtomicVoxelizer, GpuVoxelConeTracer, StaticVoxelBrickBlob, VaneVoxelGiPlugin,
     VoxelClipmapCascade, VoxelGiRuntimeState,
 };
+pub use voidbreaker_hud::render_voidbreaker_hud;
+pub use voidbreaker_planet_lod::{PlanetLodManager, VanePlanetLodPlugin};
+pub use voidbreaker_play::{VaneVoidbreakerPlayPlugin, VoidbreakerArenaState};
 pub use voidbreaker_sector::{VanePlanetSectorPlugin, VoidbreakerSectorState};
+pub use voidbreaker_universe::UniverseOrigin;
 pub use watchdog::{DegradationTier, PerformanceWatchdog, VaneWatchdogPlugin, WatchdogConfig};

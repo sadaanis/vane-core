@@ -11,6 +11,7 @@ use bevy::prelude::*;
 use glam::DVec3;
 use leafwing_input_manager::prelude::ActionState;
 use lightyear::link::Linked;
+use lightyear::prelude::ReplicationReceiver;
 use lightyear::prelude::client::{ClientPlugins, RawClient};
 use lightyear::prelude::server::{RawServer, ServerPlugins};
 use tracing::info;
@@ -21,8 +22,8 @@ use vane_net::{
     VaneProtocolPlugin, default_vane_input_map, extract_normalized_input,
 };
 use vane_physics::{
-    FIXED_PHYSICS_HZ, VanePhysicsBody, VanePhysicsConfig, VanePhysicsPlugin, VanePhysicsSystems,
-    VanePhysicsWorld, VaneTransform, VaneVelocity,
+    FIXED_PHYSICS_HZ, VaneBigSpacePlugin, VanePhysicsBody, VanePhysicsConfig, VanePhysicsPlugin,
+    VanePhysicsSystems, VanePhysicsWorld, VaneTransform, VaneVelocity,
 };
 
 /// Runtime startup configuration for the native Vane Client.
@@ -39,6 +40,8 @@ pub struct VaneClientConfig {
     pub embedded_loopback_peer: bool,
     /// Optional `vane://` deep link supplied on the command line (OS protocol handler).
     pub startup_deep_link: Option<crate::deep_link::VaneDeepLink>,
+    /// Launch directly into playable *Vane: Voidbreaker* 6-DoF Kharos Canyon flight mode.
+    pub launch_voidbreaker: bool,
 }
 
 impl Default for VaneClientConfig {
@@ -49,15 +52,21 @@ impl Default for VaneClientConfig {
             window_title: format!("{} — Native Vertical Slice", vane_branding::PLATFORM_NAME),
             embedded_loopback_peer: true,
             startup_deep_link: None,
+            launch_voidbreaker: false,
         }
     }
 }
 
-/// Parses `--headless`, `--smoke-frames <N>`, and `vane://...` CLI arguments into [`VaneClientConfig`].
+/// Parses `--headless`, `--voidbreaker`, `--smoke-frames <N>`, and `vane://...` CLI arguments
+/// into [`VaneClientConfig`].
 pub fn parse_client_cli_args(args: &[String]) -> VaneClientConfig {
     let mut cfg = VaneClientConfig::default();
     if args.iter().any(|a| a == "--headless") {
         cfg.headless = true;
+    }
+    if args.iter().any(|a| a == "--voidbreaker") {
+        cfg.launch_voidbreaker = true;
+        "Vane: Voidbreaker — Kharos Canyon Sector".clone_into(&mut cfg.window_title);
     }
     if let Some(pair) = args.windows(2).find(|w| w[0] == "--smoke-frames")
         && let Ok(n) = pair[1].parse::<u32>()
@@ -82,6 +91,30 @@ struct FrameLimit {
 
 #[derive(Component)]
 struct LocalPlayerHull;
+
+pub(crate) fn resolve_voidbreaker_asset_root() -> String {
+    if let Ok(env_dir) = std::env::var("VANE_VOIDBREAKER_DIR")
+        && std::path::Path::new(&env_dir).is_dir()
+    {
+        return env_dir;
+    }
+    let candidates = [
+        "Vane/voidbreaker",
+        "../../voidbreaker",
+        concat!(env!("CARGO_MANIFEST_DIR"), "/../../voidbreaker"),
+    ];
+    for candidate in candidates {
+        let p = std::path::Path::new(candidate);
+        if p.join("spaceship.glb").is_file() {
+            return p
+                .canonicalize()
+                .unwrap_or_else(|_| p.to_path_buf())
+                .to_string_lossy()
+                .into_owned();
+        }
+    }
+    "assets".to_owned()
+}
 
 fn rgb8_to_srgb(c: vane_branding::tokens::Rgb8) -> Color {
     let [r, g, b] = c.to_f32_array();
@@ -124,6 +157,10 @@ fn spawn_embedded_loopback_server(
 ///
 /// # Errors
 /// Returns an error if the embedded `iroh 1.6` QUIC loopback endpoint fails to bind.
+#[expect(
+    clippy::too_many_lines,
+    reason = "Client app plugin wiring, QUIC loopback connection, and Bevy runner loop"
+)]
 pub fn run_vane_client(config: VaneClientConfig) -> anyhow::Result<()> {
     let tick_duration = Duration::from_secs_f64(1.0 / FIXED_PHYSICS_HZ);
     let mut app = App::new();
@@ -138,6 +175,10 @@ pub fn run_vane_client(config: VaneClientConfig) -> anyhow::Result<()> {
         app.insert_resource(ClearColor(rgb8_to_srgb(BG_CANVAS)));
         app.add_plugins(
             DefaultPlugins
+                .set(AssetPlugin {
+                    file_path: resolve_voidbreaker_asset_root(),
+                    ..default()
+                })
                 .set(WindowPlugin {
                     primary_window: Some(Window {
                         title: config.window_title.clone(),
@@ -147,7 +188,8 @@ pub fn run_vane_client(config: VaneClientConfig) -> anyhow::Result<()> {
                     }),
                     ..default()
                 })
-                .disable::<LogPlugin>(),
+                .disable::<LogPlugin>()
+                .disable::<TransformPlugin>(),
         );
     }
 
@@ -163,6 +205,9 @@ pub fn run_vane_client(config: VaneClientConfig) -> anyhow::Result<()> {
             VanePhysicsPlugin {
                 config: VanePhysicsConfig::default(),
             },
+            VaneBigSpacePlugin {
+                is_server_authoritative: false,
+            },
             VaneAudioPlugin {
                 headless: config.headless,
             },
@@ -171,8 +216,31 @@ pub fn run_vane_client(config: VaneClientConfig) -> anyhow::Result<()> {
                 startup_deep_link: config.startup_deep_link.clone(),
             },
             crate::voidbreaker_sector::VanePlanetSectorPlugin,
+            crate::voidbreaker_play::VaneVoidbreakerPlayPlugin {
+                headless: config.headless,
+            },
             crate::watchdog::VaneWatchdogPlugin,
         ));
+
+    let big_space_root = app
+        .world()
+        .resource::<vane_physics::AuthoritativeBigSpaceRoot>()
+        .root_entity;
+    app.world_mut().spawn((
+        ChildOf(big_space_root),
+        Transform::IDENTITY,
+        vane_physics::VaneCellCoord::ZERO,
+        vane_physics::VaneFloatingOrigin,
+    ));
+
+    if config.launch_voidbreaker {
+        app.world_mut()
+            .resource_mut::<crate::main_menu::ClientShellState>()
+            .mode = crate::main_menu::ClientShellMode::InMatch;
+        app.world_mut()
+            .resource_mut::<crate::voidbreaker_sector::VoidbreakerSectorState>()
+            .sector_active = true;
+    }
 
     let server_stop = Arc::new(AtomicBool::new(false));
     let mut server_thread: Option<std::thread::JoinHandle<()>> = None;
@@ -191,6 +259,7 @@ pub fn run_vane_client(config: VaneClientConfig) -> anyhow::Result<()> {
         );
         app.world_mut().spawn((
             RawClient,
+            ReplicationReceiver,
             client_link,
             link,
             local_addr,
@@ -262,9 +331,13 @@ fn setup_headless_arena(mut commands: Commands) {
 
 fn setup_render_arena(
     mut commands: Commands,
+    shell: Res<crate::main_menu::ClientShellState>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
+    if shell.mode == crate::main_menu::ClientShellMode::InMatch {
+        return;
+    }
     // Obsidian metallic floor matching static oxijolt collider.
     let floor_mesh = meshes.add(Cuboid::new(60.0, 2.0, 60.0));
     let floor_mat = materials.add(StandardMaterial {
@@ -274,6 +347,7 @@ fn setup_render_arena(
         ..default()
     });
     commands.spawn((
+        crate::voidbreaker_play::VerticalSliceBackdrop,
         Mesh3d(floor_mesh),
         MeshMaterial3d(floor_mat),
         Transform::from_xyz(0.0, -1.0, 0.0),
@@ -292,6 +366,7 @@ fn setup_render_arena(
         ..default()
     });
     commands.spawn((
+        crate::voidbreaker_play::VerticalSliceBackdrop,
         LocalPlayerHull,
         Mesh3d(hull_mesh.clone()),
         MeshMaterial3d(teal_mat),
@@ -311,6 +386,7 @@ fn setup_render_arena(
         ..default()
     });
     commands.spawn((
+        crate::voidbreaker_play::VerticalSliceBackdrop,
         Mesh3d(hull_mesh),
         MeshMaterial3d(cyan_mat),
         Transform::from_xyz(1.5, 3.0, 0.0),
@@ -324,6 +400,7 @@ fn setup_render_arena(
 
     // Studio key light + camera.
     commands.spawn((
+        crate::voidbreaker_play::VerticalSliceBackdrop,
         DirectionalLight {
             illuminance: 14_000.0,
             shadow_maps_enabled: true,
@@ -332,12 +409,15 @@ fn setup_render_arena(
         Transform::from_xyz(8.0, 14.0, 10.0).looking_at(Vec3::ZERO, Vec3::Y),
     ));
     commands.spawn((
+        crate::voidbreaker_play::VerticalSliceBackdrop,
+        bevy_egui::PrimaryEguiContext,
         Camera3d::default(),
         Transform::from_xyz(0.0, 6.5, 13.0).looking_at(Vec3::new(0.0, 0.8, 0.0), Vec3::Y),
     ));
 
     // Crisp minimal aerospace HUD banner.
     commands.spawn((
+        crate::voidbreaker_play::VerticalSliceBackdrop,
         Text::new(
             "PROJECT VANE // NATIVE VERTICAL SLICE — BEVY 0.20 + OXIJOLT f64 + IROH QUIC + LIGHTYEAR 0.31\nWASD: Thrust  |  SPACE: Jump  |  SHIFT: Boost",
         ),
